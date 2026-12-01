@@ -21,7 +21,8 @@ from sqlalchemy import (
     select, 
     insert, 
     func,
-    text
+    text,
+    Session
 )
 import pyodbc
 import re
@@ -324,7 +325,52 @@ def sync_sequence(session, schema, table, column):
     '''))
 
 
-def main(search_dir: str | PathLike):
+def table_count(session: Session, model: Base) -> int:
+    """
+    Helper to get query the number of records in a table
+
+    Args:
+        session: SQLAlchemy session for executing the query
+        model: The SQLAlchemy model representing the table
+
+    Returns:
+        Number of records in the table
+    """
+    # SELECT COUNT(*) FROM <table>
+    return session.scalar(select(func.count()).select_from(model))
+
+
+def report_dry_run(
+        session: Session, 
+        imports: list[tuple[Base, DataFrame]], 
+        before: dict[str, int], 
+        raw_counts: dict[str, int]
+    ):
+    """
+    Print results of a dry run, showing number of rows in source data vs what 
+    would make it into the database
+
+    Args:
+        session: SQLAlchemy session for executing queries
+        imports: List of (SQLAlchemy model, pandas DataFrame) tuples
+        before: Dictionary mapping table names to their row counts before 
+            the import
+        raw_counts: Dictionary mapping table names to their raw source 
+            row counts
+    """
+    # Compare rows added to the DB against rows in each frame
+    print(f'{"table":<20}{"raw source":>12}{"to import":>12}{"added to DB":>13}  status')
+    for model, df in imports:
+        name = model.__tablename__
+        added = table_count(session, model) - before[name]
+        ok = added == len(df)  # DB delta must match the frame exactly
+        print(
+            f'{name:<20}{raw_counts.get(name, "-"):>12}{len(df):>12}{added:>13}  '
+            f'{"OK" if ok else "MISMATCH"}'
+        )
+
+
+def main(search_dir: str | PathLike, dry_run: bool=False):
 
     # Get the archive_dir from the app's config file. 
     environment = get_environment(__file__)
@@ -689,8 +735,6 @@ def main(search_dir: str | PathLike):
         .reindex(columns=brfc_columns)
     brfc_checkouts = brfc_checkouts.rename(columns=BRFC_CHECKOUT_COLUMNS)\
         .reindex(columns=brfc_checkout_columns)
-
-    breakpoint()
     
     # Record the import
     batch = LegacyImport(
@@ -713,35 +757,63 @@ def main(search_dir: str | PathLike):
         (TABLES.itineraries, itineraries),
         (TABLES.brfc_checkouts, brfc_checkouts),
     ]
+
+    # Snapshot DB row counts before inserting
+    before = {
+        model.__tablename__: table_count(session, model) 
+        for model, _ in imports
+    }
+    # Raw legacy row counts, for eyeballing how many rows were dropped or merged
+    # (users have no single source table, so they show "-")
+    raw_counts = {
+        'permits':        len(data['Permit Info']),
+        'brfcs':          len(data['BRFCs']),
+        'party_members':  len(data['Party Members']),
+        'itineraries':    len(data['Itinerary']),
+        'brfc_checkouts': len(data['BRFC Checkout History']),
+    }
+
     for model, df in imports:
         n_records = len(df)
         if n_records:
             # insert records
             session.execute(insert(model), to_records(df))
 
-    # Set sequence nextval because the columns are set above rather than 
-    #   automatically incremented
-    for table_name, column in [
-        ('backcountry_users', 'id'),
-        ('permits', 'permit_number'),
-        ('brfcs', 'id'),
-        ('party_members', 'id'),
-    ]:
-        sync_sequence(session, schema, table_name, column)
+    if dry_run:
+        report_dry_run(session, imports, before, raw_counts)
+        session.rollback()
+    else:
+        session.commit()
 
-    session.commit()
+        # Set sequence nextval because the columns are set above rather than 
+        #   automatically incremented. setval() is explicitly nontransactional. 
+        #   Do this after a successful commit because sync_sequence() will 
+        #   always set the next value to the max + 1 of the sequence. So even 
+        #   if there's nothing to commit, the execution is harmless
+        for table_name, column in [
+            ('backcountry_users', 'id'),
+            ('permits', 'permit_number'),
+            ('brfcs', 'id'),
+            ('party_members', 'id'),
+        ]:
+            sync_sequence(session, schema, table_name, column)
 
-    # Copy files to 
-    for mdb in mdb_files:
-        shutil.copy(mdb, archive_dir)
+        # Copy files to 
+        for mdb in mdb_files:
+            shutil.copy(mdb, archive_dir)
 
 
 
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('search_dir',  help='Directory to search for data in')
+
+    parser.add_argument(
+        '--dry-run', 
+        action='store_true', 
+        help='Print summary of what would be imported, but do not commit to the database')
     
     args = parser.parse_args()
-    sys.exit(main(args.search_dir))
+    sys.exit(main(args.search_dir, dry_run=args.dry_run))
 
 
