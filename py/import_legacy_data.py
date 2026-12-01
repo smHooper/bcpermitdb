@@ -21,9 +21,9 @@ from sqlalchemy import (
     select, 
     insert, 
     func,
-    text,
-    Session
+    text
 )
+from sqlalchemy.orm import Session
 import pyodbc
 import re
 import shutil
@@ -169,6 +169,45 @@ def get_access_data(db_path:str | PathLike) -> dict[str, DataFrame]:
     except:
         # If it fails, it doesn't really matter
         pass
+
+    return data
+
+
+def load_access_data(mdb_files: list[str | PathLike]) -> dict[str, DataFrame]:
+    """
+    Read Access .mdb files and combine all years' data into a single DataFrame 
+    for each table.
+
+    Args:
+        mdb_files: List of paths to Access .mdb files
+
+    Returns:
+        Dictionary mapping table names to combined DataFrames
+    """
+    data = {}
+    
+    for mdb in mdb_files:
+        # Find the year in the filename
+        match = re.search(r'\d{4}$', mdb.stem)
+        if not match:
+            mdb_files.remove(mdb) # drop so it's not archived
+            continue # no year at the end, so ignore it
+        year = int(match.group())
+
+        for table_name, table_data in get_access_data(mdb).items():
+            # Mark the table with the current year
+            table_data['year'] = year
+
+            # If this is from an admin permit file, the permit numbers will 
+            #   conflict for the given year when combined. Mark whether or not 
+            #   it is so files can be joined on that column too
+            table_data['from_admin'] = ' admin ' in mdb.stem.lower()
+
+            # Combine with all other years' data  
+            data[table_name] = concat(
+                [data.get(table_name, DataFrame()), table_data],
+                ignore_index=True
+            )
 
     return data
 
@@ -393,30 +432,7 @@ def main(search_dir: str | PathLike, dry_run: bool=False):
         print('No new data found. Exiting...')
         return
 
-    data = {}
-    for mdb in mdb_files:
-        
-        # Find the year in the filename
-        match = re.search(r'\d{4}$', mdb.stem)
-        if not match:
-            mdb_files.remove(mdb) # drop so it's not archived
-            continue # no year at the end, so ignore it
-        year = int(match.group())
-
-        for table_name, table_data in get_access_data(mdb).items():
-            # Mark the table with the current year
-            table_data['year'] = year
-
-            # If this is from an admin permit file, the permit numbers will 
-            #   conflict for the given year when combined. Mark whether or not 
-            #   it is so files can be joined on that column too
-            table_data['from_admin'] = ' admin ' in mdb.stem.lower()
-
-            # Combine with all other years' data  
-            data[table_name] = concat(
-                [data.get(table_name, DataFrame()), table_data],
-                ignore_index=True
-            )
+    data = load_access_data(mdb_files)
 
     schema = SCHEMA_MAP[environment]
     engine = get_engine(
