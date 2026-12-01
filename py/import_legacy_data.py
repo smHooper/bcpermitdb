@@ -213,6 +213,15 @@ def load_access_data(mdb_files: list[str | PathLike]) -> dict[str, DataFrame]:
 
 
 def row_hash(row: Series) -> str:
+    """
+    Create a sha256 hash for a Series
+
+    Args:
+        row: pandas Series representing a row of data
+
+    Returns:
+        str: The sha256 hash of the row
+    """
     parts = []
     for v in row[HASH_COLUMNS]:
         if isna(v):
@@ -227,8 +236,22 @@ def row_hash(row: Series) -> str:
     return hashlib.sha256('\x1f'.join(parts).encode()).hexdigest()
 
 
-def replace_code(data: Series, codes: Series):
-    
+def replace_code(data: Series, codes: Series | dict) -> Series:
+    """
+    Replace string values with numeric codes in a Series
+
+    Args:
+        data: pandas Series of string values to replace
+        codes: pandas Series or dictionary mapping string values to numeric 
+            codes
+
+    Raises:
+        ValueError: if any values in the data Series do not have a matching 
+        code in the codes mapping
+
+    Returns:
+        pandas Series: The Series with string values replaced by numeric codes
+    """
     replaced = data.replace(codes)
 
     invalid = replaced.loc[~replaced.isin(codes)].dropna()
@@ -243,8 +266,20 @@ def replace_code(data: Series, codes: Series):
 def replace_states(
         data: DataFrame, 
         state_fields: list[str], 
-        state_codes: Series
-    ):
+        state_codes: Series | dict
+    ) -> DataFrame:
+    """
+    Helper to replace state string values in multiple columns of a DataFrame
+
+    Args:
+        data: DataFrame containing the state fields to replace
+        state_fields: list of state column names
+        state_codes: pandas Series or dictionary mapping state names to numeric 
+            codes
+
+    Returns:
+        The DataFrame with state fields replaced by numeric codes
+    """
     replaced = {}
     for field in state_fields:
         cleaned_field = (
@@ -262,8 +297,20 @@ def replace_states(
 def replace_countries(
         data: DataFrame, 
         country_fields: list[str], 
-        country_codes: Series
-    ):
+        country_codes: Series | dict
+    ) -> DataFrame:
+    """
+    Helper to replace country string values in multiple columns of a DataFrame
+
+    Args:
+        data: DataFrame containing the country fields to replace
+        state_fields: list of country column names
+        state_codes: pandas Series or dictionary mapping country names to 
+            numeric codes
+
+    Returns:
+        The DataFrame with country fields replaced by numeric codes
+    """
     replaced = {}
     for field in country_fields:
         cleaned_field = data[field].replace(COUNTRIES)
@@ -273,6 +320,16 @@ def replace_countries(
 
 
 def normalized_text(s: Series) -> Series:
+    """
+    Normalize a series for standardized comparison. Whitespace is stripped and
+    collapsed, text is lowercased, and empty strings are converted to NA.
+
+    Args:
+        s: pandas Series of string values to normalize
+
+    Returns:
+        normalized Series 
+    """
     return (
         s.astype('string').str.strip().str.lower()
          .str.replace(r'\s+', ' ', regex=True)
@@ -281,7 +338,16 @@ def normalized_text(s: Series) -> Series:
 
 
 def add_match_keys(df: DataFrame) -> DataFrame:
-    
+    """
+    Add keys of cleaned and/or combined columns as strings to match people on
+
+    Args:
+        df: DataFrame of people, either from the permits table or the party members table
+
+    Returns:
+        DataFrame with additional match key columns: name_key, addr_key, 
+        phone_key
+    """
     df = df.copy()
 
     # Combine first and last name for a single name key
@@ -311,6 +377,21 @@ def add_match_keys(df: DataFrame) -> DataFrame:
 
 
 def assign_person_keys(people: DataFrame, rules: list[list[str]]) -> Series:
+    """
+    Assign a numeric ID to each person in order rules of precedence. Each rule
+    is a list of columns that must match exactly for two rows to be considered 
+    the same person. If a row has a null in any of the rule's columns, it is 
+    skipped for that rule. The first rule is the strongest, and the last rule 
+    is the weakest. The returned Series has the same index as the input 
+    DataFrame, and each value is the assigned person key for that row. 
+
+    Args:
+        people: DataFrame of people
+        rules: List of column combinations to assign IDs by
+
+    Returns:
+        Series: Assigned person keys for each row in the input DataFrame
+    """
     parent = list(range(len(people)))
 
     def find(i):
@@ -338,23 +419,54 @@ def get_table_ids(
         n_records, 
         field_name:str='id'
     ) -> range:
-    
+    """
+    Get the next n_records values in a database sequence
+
+    Args:
+        session: SQLAlchemy session
+        model: SQLAlchemy model representing the table
+        n_records: number of records to get IDs for
+        field_name: Column name of the primary key. Defaults to 'id'.
+
+    Returns:
+        Range of IDs
+    """
     column = getattr(model, field_name)
     start = session.scalar(select(func.max(column))) or 0
     
     return range(start + 1, start + n_records + 1)
 
 
-def to_records(df):
+def to_records(df: DataFrame) -> list[dict]:
+    """
+    Convert to dataframe rows to a list of dictionaries. All dtypes are converted to object so that any pandas/numpy nulls (e.g., NaT, NaN) can 
+    be safelty converted None, which psycopg can handle
+
+    Args:
+        df: dataframe to convert to records
+
+    Returns:
+        A list of dictionaries, one per row, with all dtypes converted to object and nulls converted to None
+    """
     return (
-        # Convert to object so that any pandas/numpy nulls (e.g., NaT, NaN) can 
-        #   be safelty converted None, which psycopg can handle
         df.astype(object).where(df.notna(), None)
             .to_dict('records')
     )
 
 
-def sync_sequence(session, schema, table, column):
+def sync_sequence(session: Session, schema: str, table: str, column: str):
+    """
+    After manually inserting values into a primary key column (e.g., id), set
+    the PK's sequence to the max value in the database so that future inserts 
+    will not conflict with existing values. This is a nontransactional 
+    operation, so it should be done after a successful commit
+
+    Args:
+        session: SQLAlchemy session for exectuting the query
+        schema: database schema to target
+        table: table name
+        column: column name of the primary key to sync the sequence for
+    """
     # identifiers are trusted constants here, not user input
     session.execute(text(f'''
         SELECT setval(
