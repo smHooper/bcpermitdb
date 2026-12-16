@@ -35,11 +35,10 @@ from bcpermits.config import get_environment, load_config, SCHEMA_MAP
 from bcpermits.db import (
     Base,
     get_engine, 
-    session_maker,
-    orm_to_dataframe,
-    select_result_to_dataframe
+    session_maker
 )
 from bcpermits.models import TABLES, LegacyImport
+from query import orm_to_dataframe
 
 ACCESS_SEARCH_PATTERN = 'BC Permits Data *.mdb'
 
