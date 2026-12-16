@@ -5,7 +5,7 @@ from sqlalchemy.pool import NullPool
 
 import bcpermits.config as app_config
 from bcpermits.config import get_environment, load_config, SCHEMA_MAP
-from bcpermits.db import Base, get_engine
+from bcpermits.db import Base, get_engine, grant_permissions
 import bcpermits.models  # noqa: F401  (registers all models on Base.metadata)
 
 config = context.config
@@ -74,6 +74,14 @@ def run_migrations_online() -> None:
         )
         with context.begin_transaction():
             context.run_migrations()
+            # Re-grant after every migration so new tables/views are covered.
+            # Role names come from the same config the app connects with.
+            grant_permissions(
+                connection,
+                SCHEMA,
+                read_role=cfg['DB_READ_PARAMS']['username'],
+                write_role=cfg['DB_WRITE_PARAMS']['username'],
+            )
 
 
 if context.is_offline_mode():

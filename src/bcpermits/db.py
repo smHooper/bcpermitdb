@@ -103,3 +103,34 @@ def session_maker(
         )
 
 
+def grant_permissions(
+        connection, 
+        schema: str, 
+        read_role: str, 
+        write_role: str
+    ) -> None:
+    """
+    Grant the read/write roles access to everything currently in `schema`.
+
+    Args:
+        connection: _description_
+        schema: _description_
+        read_role: _description_
+        write_role: _description_
+    """
+
+    # Quote identifiers safely instead of formatting raw strings into SQL
+    q = connection.dialect.identifier_preparer.quote
+    s, r, w = q(schema), q(read_role), q(write_role)
+
+    statements = [
+        f'GRANT USAGE ON SCHEMA {s} TO {r}, {w}',
+        # read role: query-only (ALL TABLES includes views)
+        f'GRANT SELECT ON ALL TABLES IN SCHEMA {s} TO {r}',
+        f'GRANT SELECT ON ALL SEQUENCES IN SCHEMA {s} TO {r}',
+        # write role: full DML (and sequence use for inserts)
+        f'GRANT ALL ON ALL TABLES IN SCHEMA {s} TO {w}',
+        f'GRANT ALL ON ALL SEQUENCES IN SCHEMA {s} TO {w}',
+    ]
+    for stmt in statements:
+        connection.exec_driver_sql(stmt)
