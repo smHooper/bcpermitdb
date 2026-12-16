@@ -77,6 +77,9 @@ ForeignKeyRestrict = partial(ForeignKey, ondelete='RESTRICT')
 class UserRoleCode(Base, CodeMixin):
     __tablename__ = 'user_role_codes'
 
+class UserStatusCode(Base, CodeMixin):
+    __tablename__ = 'user_status_codes'
+
 class StateCode(Base, CodeMixin):
     __tablename__ = 'state_codes'
     short_name = Column(CHAR(2))
@@ -91,9 +94,15 @@ class BRFCStatusCode(Base, CodeMixin):
 class User(Base):
     __tablename__ = 'users'
 
-    id = Column(INTEGER, primary_key=True)
-    ad_username = Column(VARCHAR(50))
-    role = Column(INTEGER, ForeignKeyRestrict(UserRoleCode.code))
+    id =                Column(INTEGER, primary_key=True)
+    ad_username =       Column(VARCHAR(50))
+    first_name  =       Column(VARCHAR(50))
+    last_name   =       Column(VARCHAR(50))
+    user_role_code =    Column(INTEGER, ForeignKeyRestrict(UserRoleCode.code))
+    user_status_code =  Column(INTEGER, ForeignKeyRestrict(UserStatusCode.code))
+    hashed_password =   Column(VARCHAR(100))
+    email_address =     Column(VARCHAR(50))
+    
 
 class BackcountryUnit(Base):
     __tablename__ = 'backcountry_units'
