@@ -1,7 +1,10 @@
 from datetime import datetime
+import enum
 from functools import partial
 from sqlalchemy import (
-    Column, 
+    Column,
+    Enum,
+    true, 
     false,
     ForeignKey,
     func, 
@@ -36,6 +39,37 @@ class DotDict(dict):
     __getattr__ = dict.get
     __setattr__ = dict.__setitem__
     __delattr__ = dict.__delitem__
+
+
+class ConfigDataType(enum.Enum):
+    string = 'string'
+    integer = 'integer'
+    float = 'float'
+    boolean = 'boolean'
+    date = 'date'
+
+
+class Config(Base):
+    __tablename__ = 'config'
+
+    id =            Column(INTEGER, primary_key=True)
+    property_name = Column(VARCHAR(50), unique=True, nullable=False)
+    data_type =     Column(
+                        Enum(
+                            ConfigDataType,
+                            # set the TYPE name
+                            name='config_data_type', 
+                            # store the enum *values* rather than member names
+                            values_callable=lambda e: [m.value for m in e],
+                        ),
+                        nullable=False,
+                    )
+    value =         Column(VARCHAR(255))
+    display_name =  Column(VARCHAR(255))
+    sort_order =    Column(INTEGER)
+    is_editable =   Column(BOOLEAN, nullable=False, server_default=true())
+    is_array =      Column(BOOLEAN, nullable=False, server_default=false())
+
 
 ForeignKeyCascade = partial(ForeignKey, ondelete='CASCADE')
 ForeignKeyRestrict = partial(ForeignKey, ondelete='RESTRICT')
