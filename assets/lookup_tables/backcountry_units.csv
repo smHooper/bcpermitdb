@@ -1,0 +1,84 @@
+unit_number,unit_name,quota,permit_required
+1,Triple Lakes,12.0,True
+2,Riley Creek,12.0,True
+3,Jenny Creek,4.0,True
+4,Upper Savage,6.0,True
+5,Upper Sanctuary,6.0,True
+6,Upper Teklanika,6.0,True
+7,Upper East Fork,4.0,True
+8,Polychrome Glaciers,6.0,True
+9,East Branch Upper Toklat,6.0,True
+10,West Branch Upper Toklat,6.0,True
+11,Stony Dome,2.0,True
+12,Sunset/Sunrise Glaciers,4.0,True
+13,Mount Eielson,4.0,True
+14,McKinley Bar East,4.0,True
+15,McKinley Bar West,4.0,True
+16,Windy Creek,8.0,True
+17,Foggy and Easy Pass,8.0,True
+18,Upper Glacier Creek,4.0,True
+19,Pirate Creek,4.0,True
+20,McGonagall Pass,4.0,True
+21,Muddy River,8.0,True
+22,Upper Foraker,,True
+23,West Fork Glacier,8.0,True
+24,Mount Healy,4.0,True
+25,Healy Ridge,4.0,True
+26,Primrose Ridge,4.0,True
+27,Mount Wright,4.0,True
+28,Sushana River,8.0,True
+29,Igloo Mountain,4.0,True
+30,Tributary Creek,4.0,True
+31,Polychrome Mountain,6.0,True
+32,Middle Toklat,4.0,True
+33,Stony Hill,4.0,True
+34,Mount Galen,4.0,True
+35,Moose Creek,4.0,True
+36,Jumbo Creek,2.0,True
+37,Lower East Fork,6.0,True
+38,Lower Toklat,6.0,True
+39,Stony Creek,4.0,True
+40,Clearwater Fork,12.0,True
+41,Spruce Peak,12.0,True
+42,Eureka Creek,12.0,True
+43,Eldorado Creek,12.0,True
+44,Peters Glacier,,True
+45,Mount McKinley,,False
+46,Upper Kahiltna,,False
+47,Mount Foraker,,False
+48,Herron Glacier,,False
+49,Campground In Pre 2001 Data,,False
+50,Riley Creek Campground,,False
+51,Morino Campground,,False
+52,Savage Campground,,False
+53,Sanctuary Campground,,False
+54,Teklanika Campground,,False
+55,Igloo Campground,,False
+56,Wonder Lake Campground,,False
+61,Stampede,,False
+62,Southeast Stampede,,False
+63,Southwest Stampede,,False
+64,Kantishna Hills,,False
+65,Moose-McKinley,,False
+66,McKinley-Birch,,False
+67,Birch-Foraker Preserve,,False
+68,Herron-Highpower Preserve,,False
+69,Swift Fork,,False
+70,Bull River,,False
+71,Ohio Creek,,False
+72,Eldridge Glacier,,False
+73,Buckskin Glacier,,False
+74,Upper Ruth,,False
+75,Lower Ruth,,False
+76,Mount Hunter,,False
+77,Tokositna Glacier,,False
+78,Middle Kahiltna,,False
+79,Little Switzerland,,False
+80,Upper Yentna-Lacuna,,False
+81,Lower Kahiltna,,False
+82,Dall-Yentna Preserve,,False
+83,Yentna River Preserve,,False
+84,Mount Dall Preserve,,False
+85,Kitchatna Preserve,,False
+86,Mount Mather,,False
+87,Mount Brooks,,False

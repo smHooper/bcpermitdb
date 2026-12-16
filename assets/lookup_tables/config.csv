@@ -1,0 +1,4 @@
+id,property_name,data_type,value,display_name,sort_order,is_editable,is_array
+4,db_admin_email,string,samuel_hooper@nps.gov,Database administrator email address,2.0,True,False
+8,max_party_size,integer,12,Max expedition size,3.0,True,False
+5,program_admin_email,string,john_brueck@nps.gov,Backcountry program administrator email address,1.0,True,False

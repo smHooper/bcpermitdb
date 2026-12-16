@@ -1,0 +1,5 @@
+id,code,name,sort_order
+1,1,Active,1
+2,2,Temporarily missing,2
+3,3,Permanently lost/damaged,3
+4,-2,Other,4

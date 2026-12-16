@@ -1,0 +1,69 @@
+id,code,name,sort_order,short_name
+1,1,Alabama,1,AL
+2,2,Alaska,2,AK
+3,3,Alberta,3,AB
+4,4,American Somoa,4,AS
+5,5,Arizona,5,AZ
+6,6,Arkansas,6,AR
+7,7,British Columbia,7,BC
+8,8,California,8,CA
+9,9,Colorado,9,CO
+10,10,Connecticut,10,CT
+11,11,Delaware,11,DE
+12,12,District of Columbia,12,DC
+13,13,Florida,13,FL
+14,14,Georgia,14,GA
+15,15,Guam,15,GU
+16,16,Hawaii,16,HI
+17,17,Idaho,17,ID
+18,18,Illinois,18,IL
+19,19,Indiana,19,IN
+20,20,Iowa,20,IA
+21,21,Kansas,21,KS
+22,22,Kentucky,22,KY
+23,23,Louisiana,23,LA
+24,24,Maine,24,ME
+25,25,Manitoba,25,MB
+26,26,Maryland,26,MD
+27,27,Massachusetts,27,MA
+28,28,Michigan,28,MI
+29,29,Minnesota,29,MN
+30,30,Mississippi,30,MS
+31,31,Missouri,31,MO
+32,32,Montana,32,MT
+33,33,Nebraska,33,NE
+34,34,Nevada,34,NV
+35,35,New Brunswick,35,NB
+36,36,New Hampshire,36,NH
+37,37,New Jersey,37,NJ
+38,38,New Mexico,38,NM
+39,39,New York,39,NY
+40,40,Newfoundland and Labrador,40,NL
+41,41,North Carolina,41,NC
+42,42,North Dakota,42,ND
+43,43,Northwest Territories,43,NT
+44,44,Nova Scotia,44,NS
+45,45,Nunavut,45,NU
+46,46,Ohio,46,OH
+47,47,Oklahoma,47,OK
+48,48,Ontario,48,ON
+49,49,Oregon,49,OR
+50,50,Pennsylvania,50,PA
+51,51,Prince Edward Island,51,PE
+52,52,Puerto Rico,52,PR
+53,53,Quebec,53,QC
+54,54,Rhode Island,54,RI
+55,55,Saskatchewan,55,SK
+56,56,South Carolina,56,SC
+57,57,South Dakota,57,SD
+58,58,Tennessee,58,TN
+59,59,Texas,59,TX
+60,60,Utah,60,UT
+61,61,Vermont,61,VT
+62,62,Virgin Islands,62,VI
+63,63,Virginia,63,VA
+64,64,Washington,64,WA
+65,65,West Virginia,65,WV
+66,66,Wisconsin,66,WI
+67,67,Wyoming,67,WY
+68,68,Yukon,68,YT

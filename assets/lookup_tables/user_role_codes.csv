@@ -1,0 +1,7 @@
+id,code,name,sort_order
+1,1,Data entry,1.0
+2,2,Ranger,2.0
+3,3,Admin,3.0
+5,5,Read only,4.0
+4,4,Dev user,
+6,6,No-Login Ranger,
