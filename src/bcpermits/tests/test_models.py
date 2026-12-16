@@ -219,7 +219,7 @@ def test_every_python_default_has_a_server_default():
 
 def test_integer_columns():
     assert isinstance(TABLES['permits'].c['party_size'].type, INTEGER)
-    assert isinstance(TABLES['backcountry_units'].c['limit'].type, INTEGER)
+    assert isinstance(TABLES['backcountry_units'].c['quota'].type, INTEGER)
 
 
 def _pg_ddl(table):
@@ -263,20 +263,20 @@ def test_permit_defaults_applied_on_insert(session):
     assert permit.is_mountaineering is False
 
 
-def test_backcountry_unit_limit_column_roundtrips(session):
-    # "limit" is an SQL reserved word; make sure it is quoted correctly
-    session.add(models.BackcountryUnit(unit_number=5, unit_name='Unit 5', limit=12))
+def test_backcountry_unit_quota_column_roundtrips(session):
+    # "quota" is an SQL reserved word; make sure it is quoted correctly
+    session.add(models.BackcountryUnit(unit_number=5, unit_name='Unit 5', quota=12))
     session.commit()
 
     unit = session.execute(
         select(models.BackcountryUnit).where(models.BackcountryUnit.unit_number == 5)
     ).scalar_one()
-    assert unit.limit == 12
+    assert unit.quota == 12
 
 
 def test_full_permit_graph_roundtrip(session):
     session.add_all([
-        models.BackcountryUnit(unit_number=10, unit_name='Unit 10', limit=6),
+        models.BackcountryUnit(unit_number=10, unit_name='Unit 10', quota=6),
         models.BackcountryUser(id=1, first_name='Ada', last_name='Lovelace'),
         models.Permit(permit_number=100, party_size=1, entered_by='ranger'),
     ])

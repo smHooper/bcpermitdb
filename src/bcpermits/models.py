@@ -109,7 +109,8 @@ class BackcountryUnit(Base):
 
     unit_number =       Column(INTEGER, primary_key=True, autoincrement=False)
     unit_name =         Column(VARCHAR(100))
-    limit =             Column(INTEGER)
+    quota =             Column(INTEGER)
+    permit_required =   Column(BOOLEAN)
 
 class LegacyImport(Base):
     __tablename__ = 'legacy_imports'
