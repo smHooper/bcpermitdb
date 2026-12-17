@@ -1,0 +1,718 @@
+// =============================================================
+// COMPONENTS
+// Buttons, checkbox, switch, select2, tabs, accordion, modals,
+// tooltip, loading indicators, leaflet
+// =============================================================
+@use 'variables' as v;
+
+// ---- Buttons ----
+.generic-button {
+    display: block; // makes <a> tag buttons respect height/width
+    min-width: 150px;
+    height: 40px;
+    line-height: 40px;
+    text-align: center;
+    border: none;
+    background-color: v.$ui-primary-color;
+    color: white;
+    border-radius: 12px;
+    box-shadow: v.$shadow-button;
+    cursor: pointer;
+    transition: font-weight 0.2s ease;
+    text-decoration: none; // BS5 <a> tags default to underline
+
+    &.collapse:not(.show) {
+        display: none;
+    }
+
+    &:not(.account-button):hover {
+        text-decoration: none !important; // keep <a> tags from looking like links
+        color: v.$ui-primary-text-color-dark !important;
+        font-weight: bold;
+    }
+
+    // .account-button is excluded so the dropdown's normal font weight wins
+    &:not(.disabled, .icon-button, .account-button):focus {
+        font-weight: 600;
+        box-shadow: v.$shadow-button-focus;
+    }
+
+    &[disabled] {
+        background-color: hsl(211 25% 60%);
+        box-shadow: none;
+        cursor: initial;
+    }
+}
+
+.danger-button {
+    background-color: hsl(0deg 75% 46%);
+}
+
+.secondary-button {
+    background-color: hsl(231deg 3% 50%);
+}
+
+// Flat button variants (must stay after .generic-button to override it)
+.icon-button,
+.text-only-button {
+    background-color: rgba(0, 0, 0, 0);
+    color: v.$ui-primary-color;
+    border: none;
+    box-shadow: none;
+    cursor: pointer;
+    transition: opacity 0.15s linear;
+}
+
+.icon-button:hover {
+    opacity: 1;
+}
+
+// Minimally sized label, mostly for screen readers
+.icon-button-label {
+    font-size: 12px;
+    width: 100%;
+    margin: 0;
+    margin-top: -5px;
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
+}
+
+// ---- Custom checkbox ----
+.checkmark-container {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    cursor: pointer;
+    -webkit-user-select: none; // Safari still needs the prefix
+    user-select: none;
+    height: 25px;
+    background-color: transparent;
+    transition: 0.2s all;
+
+    // Hide the browser's default checkbox
+    input {
+        position: absolute;
+        opacity: 0;
+        cursor: pointer;
+        height: 0;
+        width: 0;
+    }
+
+    // Fill in the box when checked
+    input:checked~.checkmark {
+        background-color: v.$ui-primary-color;
+        border: none;
+    }
+
+    // Show the check mark when checked
+    input:checked~.checkmark:after {
+        opacity: 1;
+    }
+
+    // Draw the check mark: a rotated L-shaped border
+    .checkmark:after {
+        left: 8.5px;
+        top: 2.25px;
+        width: 8px;
+        height: 15px;
+        border: 2px solid v.$ui-primary-text-color-dark;
+        border-width: 0 3px 3px 0;
+        transform: rotate(45deg);
+    }
+
+    // Focus ring (only matches if a <span> follows the input)
+    input[type="checkbox"]:focus+span::before {
+        outline: rgb(0, 0, 0) auto 5px;
+        box-shadow: 0 0 0 5px v.$ui-secondary-highlight-color;
+    }
+}
+
+// The custom checkbox box
+.checkmark {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    height: 25px;
+    width: 25px;
+    border: 3px solid v.$ui-primary-color;
+    transition: 0.2s all;
+
+    // The check mark itself (hidden until checked)
+    &:after {
+        content: "";
+        position: absolute;
+        opacity: 0;
+        transition: 0.2s all;
+    }
+}
+
+.checkbox-label {
+    margin-left: 30px;
+    margin-bottom: 0;
+    font-size: 1rem;
+}
+
+// ---- Toggle switch ----
+.switch-container {
+    white-space: nowrap;
+    display: flex;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+    margin-bottom: 0;
+
+    input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    >input:focus+.slider {
+        border: 2px solid black;
+    }
+}
+
+// The track
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 34px;
+    background-color: #ccc;
+    transition: .4s;
+
+    // The sliding knob
+    &:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 4px;
+        bottom: 4px !important;
+        border-radius: 50%;
+        background-color: white;
+        transition: .25s;
+    }
+}
+
+input:checked+.slider {
+    background-color: v.$ui-primary-color;
+}
+
+input:focus:checked+.slider {
+    box-shadow: 0 0 1px hsl(195, 84%, 45%);
+}
+
+// Knob position: checked slides right, focus nudges down, both combine
+input:checked+.slider:before {
+    transform: translateX(24px);
+}
+
+input:focus+.slider:before {
+    transform: translateY(2px);
+}
+
+input:checked:focus+.slider:before {
+    transform: translate(24px, 2px);
+}
+
+// ---- select2 ----
+.query-option-operator {
+    margin-right: 10px;
+}
+
+// Underline-only look for select2 boxes (multiple and single share styles)
+.bcpermits-main .select2-container--default {
+    @each $type in (multiple, single) {
+        .select2-selection--#{$type} {
+            // #{} puts the variable into the selector
+            @include v.underline-field;
+        }
+    }
+}
+
+// Same look for the query option controls
+.query-option-operator,
+.query-option-input-field {
+    @include v.underline-field;
+}
+
+// Darker underline on focus
+.bcpermits-main .select2-container--default.select2-container--focus {
+    @each $type in (multiple, single) {
+        .select2-selection--#{$type} {
+            border: none;
+            border-bottom: solid rgba(0, 0, 0, 0.6) 2px;
+        }
+    }
+}
+
+.query-option-operator:focus,
+.query-option-input-field:focus {
+    border: none;
+    border-bottom: solid rgba(0, 0, 0, 0.6) 2px;
+}
+
+// Selected-item pills and their remove buttons
+.bcpermits-main .select2-container--default {
+    @each $type in (multiple, single) {
+        .select2-selection--#{$type} .select2-selection__choice {
+            // the pill
+            background: transparent;
+            color: v.$ui-primary-color;
+            border: solid transparent 1.5px;
+            border-radius: 2rem;
+            transition: all .2s;
+
+            &:hover {
+                border: solid v.$ui-primary-color 1.5px;
+            }
+        }
+
+        .select2-selection--#{$type} .select2-selection__choice__remove {
+            // the x button
+            border: none;
+            color: v.$ui-primary-color;
+            background-color: transparent;
+            border-radius: 1.1em;
+            top: 0.25em;
+            width: 1.1rem;
+            height: 1.1rem;
+            transition: background 0.2s;
+
+            span {
+                // the x glyph
+                font-size: 1.5rem;
+                position: relative;
+                top: -.65rem;
+                left: -.05rem;
+            }
+        }
+    }
+}
+
+.select2-container--open {
+    z-index: 5000;
+}
+
+// Dropdown list colors
+body .select2-container>.select2-dropdown {
+    background: v.$ui-primary-color;
+    color: white;
+}
+
+body .select2-container--default {
+    .select2-results__option--selected {
+        background: v.$ui-primary-highlight-color;
+    }
+
+    .select2-results__option--highlighted.select2-results__option--selectable {
+        background-color: v.$ui-secondary-highlight-color;
+    }
+}
+
+// ---- Tabs (custom radio tabs + Bootstrap .nav-tabs) ----
+ul.tabs {
+    width: 100%;
+    float: none;
+    list-style: none;
+    position: relative;
+    text-align: left;
+    display: inline-block;
+    padding: 0;
+    margin-bottom: 0;
+}
+
+.nav.nav-tabs {
+    position: relative;
+    z-index: 1;
+}
+
+.tab-content {
+    position: relative;
+    z-index: 2;
+    box-shadow: v.$shadow-tab-panel;
+    background-color: v.$ui-bg-light-gray;
+    padding: 15px;
+}
+
+ul.tabs>li {
+    float: left;
+    display: flex;
+}
+
+ul.tabs input[type="radio"].tab-button {
+    // radios sit off-screen; labels act as tabs
+    position: absolute;
+    top: 0;
+    left: -9999px;
+}
+
+ul.tabs .tab-label,
+.nav.nav-tabs .nav-link {
+    display: block;
+    padding: 14px 21px;
+    border: none;
+    font-size: 18px;
+    font-weight: normal;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s ease-in-out;
+    margin-bottom: 0;
+    height: 60px;
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 4px 4px 4px rgb(0 0 0 / 15%);
+    background: v.$ui-primary-color;
+    color: white;
+}
+
+ul.tabs .tab-label:hover,
+.nav.nav-tabs .nav-link:hover {
+    background: #0e84af;
+}
+
+// Panel for the custom tabs: hidden until its radio is checked
+ul.tabs .tab-content {
+    z-index: 3;
+    display: none;
+    overflow: auto;
+    position: absolute;
+    left: 0;
+    top: 60px; // sits just under the 60px tab labels
+    width: 100%;
+    padding: 20px;
+}
+
+// Active tab (must come after :hover so it wins the tie)
+ul.tabs input[type="radio"]:checked+.tab-label,
+.nav.nav-tabs .nav-link.active {
+    background-color: v.$ui-primary-text-color-dark;
+    z-index: 2;
+}
+
+ul.tabs input[type="radio"]:checked~.tab-content {
+    display: flex;
+    column-gap: 60px;
+    row-gap: 15px;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    background-color: v.$ui-bg-light-gray;
+    box-shadow: v.$shadow-tab-panel;
+}
+
+// ---- Accordion cards ----
+.accordion {
+    width: 100%;
+
+    >.card {
+        background: rgba(255, 255, 255, 0.4);
+
+        >.card-header {
+            box-shadow: 1px 4px 8px rgb(0 0 0 / 15%);
+            height: 60px;
+            display: flex;
+            align-items: center;
+        }
+
+        >.card-collapse {
+            background: rgba(255, 255, 255, 0.4);
+        }
+    }
+}
+
+.card-link .fa-chevron-down,
+.card-link~*>.fa-chevron-down {
+    transition: 0.3s transform;
+}
+
+// Rotate chevron when collapsed
+.accordion .card-link.collapsed .fa-chevron-down,
+.accordion .card-link.collapsed~*>.fa-chevron-down {
+    transform: rotate(90deg);
+}
+
+// ---- Modals ----
+.modal {
+    color: v.$ui-primary-color;
+}
+
+.modal-button {
+    min-width: 75px;
+    border-radius: 0.5rem;
+    margin-bottom: 0px;
+}
+
+.modal-header-container {
+    width: 100%;
+    height: 3rem;
+    display: flex;
+    justify-content: center;
+
+    .icon-button {
+        height: 100%;
+    }
+}
+
+.modal-background {
+    z-index: 8998;
+    margin: 0;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+}
+
+.modal-background-light {
+    background-color: rgba(255, 255, 255, 0.4);
+}
+
+// white w/ opacity
+.modal-background-dark {
+    background-color: rgba(0, 0, 0, 0.4); // black w/ opacity
+    animation: fadeIn 0.4s;
+}
+
+.bcpermits-modal {
+    position: fixed;
+    z-index: 8999;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); // center on screen
+    border-radius: 16px;
+    animation: modalSlideInFromRight 0.3s;
+    display: block;
+    padding: 25px;
+}
+
+.modal-light {
+    width: 600px;
+    height: 330px;
+    background-color: rgb(233, 239, 241);
+}
+
+.modal.lightbox-modal {
+    transition: opacity .2s linear, none;
+    z-index: 10000;
+}
+
+// Turn off the slide effect of Bootstrap's "fade" class
+.modal.lightbox-modal.fade .modal-dialog,
+.modal.big-modal.fade .modal-dialog {
+    transition: none;
+    transform: none;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+}
+
+.lightbox-modal .modal-content {
+    background-color: rgba(0, 0, 0, 0);
+    border: none;
+    height: 80%;
+    width: 80%;
+    justify-content: center;
+    align-items: center;
+    margin-top: -3rem; // adjust for header height
+}
+
+.modal.centered-modal {
+    &.show {
+        display: flex !important;
+        justify-content: center;
+    }
+
+    >.modal-dialog {
+        margin-top: 0;
+        margin-bottom: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+}
+
+// ---- Tooltip ----
+.tooltipped {
+    display: flex;
+    position: relative;
+
+    .tip {
+        min-width: 100px;
+        min-height: 40px;
+        top: -20px;
+        left: 50%;
+        transform: translate(-50%, -100%); // sit above the target, centered
+        padding: 8px 20px;
+        color: black;
+        background-color: hsl(89 20% 58%);
+        font-weight: normal;
+        border-radius: 40px;
+        position: absolute;
+        z-index: 99999999;
+        box-sizing: border-box;
+        box-shadow: 2px 5px 10px 1px rgba(0, 0, 0, 0.4);
+        opacity: 0;
+        visibility: hidden; // prevents :hover on the .tip itself
+        transition: opacity 0.8s;
+        text-align: center;
+        white-space: nowrap;
+
+        h6 {
+            margin: 0;
+        }
+
+        .tooltip-arrow {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -12px;
+            width: 24px;
+            height: 12px;
+            overflow: hidden;
+
+            &::after {
+                // the diamond that forms the arrow
+                content: '';
+                position: absolute;
+                width: 12px;
+                height: 12px;
+                left: 50%;
+                transform: translate(-50%, -50%) rotate(45deg);
+                background-color: #9da990;
+                box-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+            }
+        }
+    }
+
+    &:hover .tip {
+        opacity: 1;
+        visibility: visible;
+        transition-delay: 0.3s;
+    }
+}
+
+// Direction modifiers: must stay after the base .tip rules (same specificity)
+.tip.tip-right {
+    top: 50%;
+    left: 100%;
+    margin-left: 10px;
+    transform: translate(0, -50%);
+
+    .tooltip-arrow {
+        top: 50%;
+        left: 0;
+        margin-top: -20px;
+        margin-left: -16px;
+        width: 18px;
+        height: 40px;
+
+        &::after {
+            left: 125%;
+            top: 50%;
+            transform: translate(-75%, -50%) rotate(-22.5deg) skew(45deg);
+            width: 18px;
+        }
+    }
+}
+
+.tip.tip-left {
+    top: 50%;
+    left: -100%;
+    margin-right: 10px;
+    transform: translate(0, -50%);
+
+    .tooltip-arrow {
+        top: 50%;
+        right: 0;
+        margin-top: -20px;
+        margin-right: -16px;
+        width: 18px;
+        height: 40px;
+
+        &::after {
+            left: 125%;
+            top: 50%;
+            transform: translate(75%, -50%) rotate(22.5deg) skew(45deg);
+            width: 18px;
+        }
+    }
+}
+
+// ---- Loading indicators ----
+// Three-dot indicator for the climber fuzzy search/select pattern
+.loading-indicator-dot-container {
+    width: 100%;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.loading-indicator-dot {
+    background: v.$ui-primary-text-color-dark;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin: 10px;
+
+    // Stagger each dot's animation start so they pulse in sequence
+    @each $name, $delay in (dot1: -0.32s, dot2: -0.16s, dot3: 0s) {
+        &.#{$name} {
+            animation: loading-indicator-dot-blink 1.6s $delay linear infinite;
+        }
+    }
+}
+
+// Full-page spinner
+#loading-indicator {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    z-index: 10001;
+    margin: -75px 0 0 -75px;
+    border: 16px solid #f3f3f3;
+    border-radius: 50%;
+    border-top: 16px solid v.$ui-primary-highlight-color; // the colored arc
+    width: 120px;
+    height: 120px;
+    animation: spin 2s cubic-bezier(0.7, 0.25, 0.25, 0.7) infinite;
+}
+
+#loading-indicator-background {
+    z-index: 10000;
+}
+
+// ---- Leaflet ----
+.leaflet-popup .leaflet-popup-content-wrapper {
+    font-family: 'Lato', sans-serif;
+}
+
+.leaflet-tooltip-point-label {
+    background-color: #00000000; // transparent background
+    font-weight: bold;
+    font-size: 20px;
+    color: white;
+    border: none;
+    text-shadow: 3px 3px 5px #000000CC; // drop shadow keeps text readable on maps
+    box-shadow: none;
+
+    &:before {
+        display: none !important;
+    }
+
+    // hide the tooltip arrow
+}

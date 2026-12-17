@@ -1,0 +1,16 @@
+// abstracts/_mixins.scss
+// Wrap styles in a min-width media query
+@mixin respond-above($width) {
+    @media (min-width: $width) {
+        @content; // caller's styles are injected here
+    }
+}
+
+// Transparent field with only a bottom border (used by select2 and .input-field)
+@mixin underline-field($alpha: 0.2) {
+    background-color: transparent;
+    border: none;
+    border-bottom: solid rgba(0, 0, 0, $alpha) 2px;
+    border-radius: 0;
+    transition: all 0.2s;
+}

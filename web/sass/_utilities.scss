@@ -1,0 +1,121 @@
+// =============================================================
+// UTILITIES
+// Single-purpose helper classes. Loaded last so they win ties.
+// =============================================================
+@use 'sass:math'; // math.div / math.percentage for the grid
+@use 'variables' as v;
+
+// ---- Hover/focus effects ----
+.shadow-on-hover,
+.shadow-on-focus,
+.slide-up-on-hover,
+.slide-up-on-focus {
+    transition: all 0.2s ease 0.15s;
+}
+
+.shadow-on-hover:hover,
+.shadow-on-focus:focus {
+    box-shadow: v.$shadow-hover-lift;
+    transform: scale(1.025, 1.005);
+}
+
+.slide-up-on-hover:hover,
+.slide-up-on-focus:focus {
+    transform: translate(0px, -7px);
+    position: relative;
+}
+
+// Respect the user's reduced-motion setting
+@media (prefers-reduced-motion) {
+    .shadow-on-hover:hover {
+        transform: none;
+    }
+
+    .has-motion {
+        transition: height 0s, width 0s, transform 0s !important;
+    }
+
+    * {
+        scroll-behavior: unset;
+    }
+}
+
+// ---- Display / visibility ----
+.vertical-scroll {
+    overflow-y: auto;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.transparent {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.invisible {
+    visibility: hidden;
+}
+
+.pointer-events-none {
+    pointer-events: none;
+}
+
+// ---- Blur ----
+.blur {
+    filter: blur(5px);
+}
+
+.bg-blur-100 {
+    backdrop-filter: blur(100px);
+}
+
+.background-blur {
+    backdrop-filter: blur(8px);
+}
+
+// ---- Position / text ----
+.bottom-pinned {
+    bottom: 0px;
+}
+
+.centered-text {
+    text-align: center;
+}
+
+.right-text {
+    text-align: right;
+}
+
+// ---- Animation helper ----
+.blink {
+    animation: blink 2s ease-in-out infinite;
+}
+
+// ---- Extend the Bootstrap grid with an xxl breakpoint ----
+// Shared base styles for every xxl column class
+.col-xxl {
+    width: 100%;
+    min-height: 1px;
+    position: relative;
+}
+
+// Generate .col-xxl-1 ... .col-xxl-12; @extend adds each to the .col-xxl rule above
+@for $i from 1 through v.$grid-columns {
+    .col-xxl-#{$i} {
+        @extend .col-xxl;
+    }
+}
+
+// Column widths only apply at xxl screen sizes
+@include v.respond-above(v.$breakpoint-xxl) {
+    @for $i from 1 through v.$grid-columns {
+        $width: math.percentage(math.div($i, v.$grid-columns)); // e.g. 3 / 12 -> 25%
+
+        .col-xxl-#{$i} {
+            flex: 0 0 $width;
+            max-width: $width;
+        }
+    }
+}

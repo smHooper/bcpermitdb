@@ -1,0 +1,278 @@
+@use "sass:color";
+@use 'bcpermits';
+@use 'variables' as v;
+
+$field-placeholder-color: #919191;
+
+body {
+    background-image: url('../assets/imgs/signin_page_bg.jpg');
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-position: center;
+    background-size: cover;
+    position: absolute;
+    bottom: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: v.$vanilla-custard;
+}
+
+.modal {
+    color: v.$bg-dark;
+}
+
+.bg-screen {
+    width: 100%;
+    height:100%;
+    background-color: color.scale(v.$bg-dark, $alpha: -20%);
+    position: absolute;
+    z-index: -1;
+}
+
+#sign-in-form-container {
+    height: 350px;
+    width: 450px;
+    padding: 25px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    background-color: color.scale(v.$bg-dark, $alpha: -20%);
+    border-radius: 10px;
+    position: relative;
+
+    &.activation {
+        height: unset;   
+    }
+
+    .input-field {
+        &:hover,
+        &:not(textarea):focus {
+            border-bottom: 2px solid v.$ui-primary-highlight-color !important;
+        }
+
+        // Username is always retreived from windows auth/server and never
+        //  editable
+        &[name=username],
+        &[name=username]:hover,
+        &[name=username]:focus {
+            pointer-events: none;
+            border: none;
+        }
+    }
+
+    .field-label:not(.checkbox-label) {
+        color: v.$ui-primary-highlight-color; 
+    }
+}
+
+@media (prefers-reduced-transparency) {
+
+    /* Give it a bg color if the user doesn't want transparency*/
+    #sign-in-form-container {
+        background-color: v.$bg-dark !important;
+    }
+}
+
+#nps-logo {
+    height: 100%;
+    padding-right: 1.25rem;
+    max-height: 200px;
+    animation: 0.75s ease-out 0s fadeIn;
+}
+
+.index-button {
+    max-width: calc(50% - 10px);
+    /*animation: 0.5s ease-out 0.4s slideInFromBottom;*/
+    border-radius: 12px;
+    // box-shadow: 6px 7px 20px 3px color.scale(black, $alpha: -70%);
+    background-color: v.$ui-primary-color;
+    color: v.$ui-primary-text-color-dark;
+}
+
+.embedded-input-end-button {
+    position: absolute;
+    right: 0;
+    display: none;
+}
+
+.field-container:hover>.password-input+.embedded-input-end-button,
+.password-input:focus+.embedded-input-end-button,
+.embedded-input-end-button:hover,
+.embedded-input-end-button:focus {
+    display: block;
+}
+
+/*#sign-in-form .toggle-password-visibility-button:focus {
+  outline: unset !important;
+}*/
+
+.forgot-password-button-container {
+    width: 100%;
+    text-align: right;
+    transform: translateY(-25px);
+}
+
+.input-field.invalid~.forgot-password-button-container>#forgot-password-button {
+    display: none;
+}
+
+#index-button-row {
+    top: 85%;
+    position: absolute;
+    height: 60px;
+    width: calc(100% - 50px);
+    margin-left: 25px;
+    display: flex;
+    justify-content: center;
+}
+
+#index-button-container {
+    width: 650px;
+    min-width: 460px;
+    display: flex;
+    justify-content: space-around;
+}
+
+#sign-in-form-footer {
+    display: flex;
+    justify-content: space-between;
+    
+    .default-container {
+        justify-content: space-between;
+        align-items: center;
+    }
+    .request-access-container,
+    .reset-password-footer-container,
+    .field-container.activation-element {
+        justify-content: center;
+    }
+}
+
+.request-access-container .generic-button:last-of-type,
+.reset-password-footer-container .generic-button:last-of-type {
+    margin-left: 30px;
+}
+
+#request-access-toggle-button-container {
+    margin-top: 1rem;
+}
+
+#request-access-toggle-button-container>.text-only-button {
+    /*color: v.$ui-primary-highlight-color;*/
+    padding: 0;
+}
+
+.input-field {
+    border-bottom: 2px solid v.$vanilla-custard;
+    color: v.$vanilla-custard;
+    margin: 0;
+    transition: 0.25s all;
+    max-width: 100%;
+    font-size: 20px;
+
+    &::placeholder {
+        color: $field-placeholder-color;
+    }
+    &:focus {
+        color: v.$vanilla-custard;
+    }
+    &:placeholder-shown ~ .field-label {
+        /*label is invisible but transition from smaller to larger 
+          looks better with font-size matching the input*/
+        font-size: 20px;   
+    }
+}
+
+.field-group-container {
+    width: 100%;
+
+    .field-container {
+        margin-bottom: 15px;   
+    }
+}
+
+
+.input-field::placeholder,
+.field-label:not(.checkbox-label),
+.invalid-input-message {
+    text-transform: uppercase;
+}
+
+.field-label.checkbox-label {
+    color: v.$vanilla-custard;
+}
+
+.input-field:placeholder-shown~.field-label {
+    /*label is invisible but transition from smaller to larger 
+  looks better with font-size matching the input*/
+    font-size: 20px;
+}
+
+.input-field.invalid {
+    background: v.$ui-secondary-highlight-color;
+    border: none;
+    border-radius: 5px;
+}
+
+.invalid-input-message-container {
+    width: 100%;
+}
+
+.invalid-input-message {
+    color: v.$ui-secondary-highlight-color;
+    transform: translateY(-20px);
+}
+
+#account-request-success-message {
+    background-color: color.scale(v.$bg-dark, $alpha: -80%);
+    /*#023047*/
+    width: 450px;
+    padding: 100px 50px;
+    color: v.$vanilla-custard;
+    font-size: 20px;
+}
+
+/* ---------account activation password validation---------- */
+
+#password-criteria-list.validated {
+    list-style: none;
+}
+
+#password-criteria-list.validated li {
+    padding-left: 1rem;
+    text-indent: -1rem;
+}
+
+/*invalid and default styling*/
+#password-criteria-list.validated li,
+#password-criteria-list.validated li::before {
+    color: v.$ui-secondary-highlight-color;
+}
+
+#password-criteria-list.validated li::before {
+    content: 'X';
+    font-size: 20px;
+    margin-right: 10px;
+}
+
+/*valid styl*/
+#password-criteria-list.validated li.valid,
+#password-criteria-list.validated li.valid::before {
+    color: #219ebc;
+}
+
+#password-criteria-list.validated li.valid::before {
+    content: '\2713';
+}
+
+.loading-indicator-dot-container {
+    justify-content: center;
+}
+
+.loading-indicator-dot {
+    background-color: v.$ui-secondary-highlight-color;
+}

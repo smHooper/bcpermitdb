@@ -1,0 +1,463 @@
+// =============================================================
+// BASE + LAYOUT
+// Tokens, element defaults, keyframes, header, user menu, sidebar
+// =============================================================
+@use 'variables' as v; // namespaced access: v.$header-height, v.$color-nav-hover...
+
+// ---- Element defaults ----
+html,
+body {
+    height: 100%;
+    overflow: hidden; // scrolling happens inside .main-content-wrapper
+    font-family: v.$font-family-sans;
+    color: v.$ui-primary-text-color-dark;
+}
+
+body {
+    font-family: v.$font-family-sans;
+}
+
+body a {
+    color: v.$ui-primary-color;
+    font-weight: bold;
+}
+
+.color-primary-text {
+    color: v.$ui-primary-text-color-dark !important;
+}
+
+// Remove default Bootstrap focus ring/shadow
+button,
+input.fuzzy-search-bar:focus,
+#bcpermits-main-content .query-option-input-field:focus,
+#bcpermits-main-content .query-option-operator:focus,
+.query-result-list-item:focus {
+    box-shadow: none;
+    outline: none;
+}
+
+button>img {
+    height: 100%;
+    max-width: 100%;
+}
+
+// Chrome 135+ changed select styling so the chevron can overlap text
+select {
+    padding-right: 1.2rem;
+}
+
+// Hide number input spinner arrows
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    // Chrome, Safari, Edge, Opera
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type=number] {
+    // Firefox
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+// ---- Keyframes ----
+@keyframes slideInFromTop {
+    from {
+        transform: translateY(-50%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInFromBottom {
+    from {
+        transform: translateY(50%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes modalSlideInFromRight {
+    from {
+        transform: translate(-25%, -50%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translate(-50%, -50%);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes blink {
+    0% {
+        opacity: 0.1;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.1;
+    }
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+// Three-dot loading indicator: each dot scales up then back down
+@keyframes loading-indicator-dot-blink {
+
+    0%,
+    80%,
+    100% {
+        transform: scale(0);
+        opacity: 0.2;
+    }
+
+    40% {
+        transform: scale(2.0);
+        opacity: 1;
+    }
+}
+
+// =============================================================
+// LAYOUT: header menu
+// =============================================================
+.bcpermits-header-menu {
+    position: sticky;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: v.$header-height;
+    background-color: v.$ui-bg-dark-blue;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000;
+}
+
+.header-menu-item-group {
+    height: 100%;
+    display: flex;
+    padding-left: 20px;
+    padding-right: 20px;
+    align-items: center;
+}
+
+.home-button {
+    height: 45px;
+    width: 45px;
+    border: none;
+    margin-right: 40px;
+
+    >img {
+        // direct child image
+        height: 45px;
+        width: 45px;
+    }
+}
+
+.page-title {
+    color: hsl(0deg 0% 80%);
+    margin-bottom: 0;
+    font-family: v.$font-family-display;
+}
+
+.flex-float-right {
+    align-self: flex-end;
+}
+
+// ---- User account button + dropdown ----
+#username-container {
+    position: relative;
+}
+
+#show-user-options-button {
+    width: 100%;
+    height: 100%;
+
+    &:focus {
+        opacity: 1;
+    }
+
+    // Everything inside the button (icon + name) fades in on hover/focus
+    >* {
+        padding-right: 10px;
+        height: 35px;
+        font-weight: 500;
+        line-height: 60px;
+        transition: 0.3s opacity;
+        opacity: 0.6;
+        color: white;
+        cursor: pointer;
+    }
+
+    &:focus>* {
+        opacity: 1;
+    }
+}
+
+.user-account-dropdown {
+    position: absolute;
+    z-index: 100;
+    background-color: white;
+    width: 200px;
+    height: 0; // collapsed until .show is added
+    transition: 0.3s height;
+    top: v.$header-height;
+    right: 0;
+
+    &.show {
+        height: 100px;
+    }
+
+    .account-button {
+        opacity: 0;
+        pointer-events: none;
+        font-size: 20px;
+        text-decoration: none !important; // for <a> tags
+
+        &:hover {
+            color: v.$ui-primary-color;
+        }
+
+        // prevent default <a> hover color
+    }
+
+    &.show .account-button {
+        display: block;
+        opacity: 1;
+        pointer-events: all;
+        font-weight: normal;
+    }
+}
+
+// =============================================================
+// LAYOUT: main container
+// =============================================================
+main.bcpermits-main {
+    position: fixed;
+    top: 0;
+    height: 100vh;
+    width: 100vw;
+
+    background-image: url(../assets/imgs/bcpermits_dashboard_background.jpg);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-position: center;
+    background-size: cover;
+    // NOTE: this shorthand resets background-image above, so the image never
+    // shows. Delete this line (or the image lines) to pick one on purpose.
+    background: #cccccc;
+}
+
+.main-container-with-sidebar {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    padding-top: v.$header-height; // leave room for the header menu
+}
+
+.main-content-wrapper {
+    flex: auto;
+    max-width: 100%;
+    padding: 10px 15px 0 15px;
+    height: calc(100vh - v.$header-height);
+    overflow-y: auto;
+    float: right;
+}
+
+// =============================================================
+// LAYOUT: sidebar
+// =============================================================
+nav.sidebar {
+    width: v.$sidebar-width;
+    flex: 0 0 auto; // don't let flex shrink the sidebar
+    padding: 0;
+    transition: 0.4s ease-in-out all;
+
+    &.collapsed {
+        width: v.$sidebar-collapsed-width;
+    }
+
+    // Icons and labels fade when the sidebar collapses
+    .nav-item .sidebar-nav-item-icon,
+    .nav-item .sidebar-nav-item-label {
+        transition: 0.15s linear all;
+        opacity: 1;
+    }
+
+    &.collapsed .nav-item .sidebar-nav-item-icon {
+        margin-left: 0;
+    }
+
+    &.collapsed .nav-item .sidebar-nav-item-label {
+        opacity: 0;
+    }
+
+    .nav-item {
+        padding: 15px;
+        position: relative;
+
+        // NOTE: the original "selected" inset shadow was invalid CSS
+        // ("1pxvar(...)", missing space) and was ignored by browsers:
+        // &.selected { box-shadow: inset -1px -7px 20px 1px v.$ui-bg-dark-blue); }
+
+        a {
+            display: block;
+            white-space: nowrap;
+            color: white;
+            transition: 0.3s all;
+            width: 100%;
+            font-weight: normal;
+
+            >span {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+        }
+
+        img {
+            height: 30px;
+            width: 30px;
+            margin-left: 20px;
+        }
+
+        &:hover {
+            background-image: radial-gradient(circle at bottom 50% right 70%, #02304701, v.$ui-bg-dark-blue);
+        }
+
+        a:hover,
+        &.selected a {
+            text-decoration: none;
+        }
+
+        &.selected a {
+            color: v.$color-nav-selected;
+        }
+
+        &.selected img {
+            filter: drop-shadow(0px 0px 5px v.$color-nav-selected);
+        }
+
+        // Hover rules come after .selected so hover color wins on a tie
+        a:hover {
+            color: v.$color-nav-hover;
+        }
+
+        a:hover>img {
+            filter: drop-shadow(0px 0px 5px v.$color-nav-hover);
+        }
+    }
+}
+
+.sidebar-sticky {
+    position: sticky;
+    top: v.$header-height;
+    height: calc(100vh - v.$header-height);
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto; // scroll if viewport is shorter than the content
+    background-color: v.$ui-bg-dark-blue;
+}
+
+.sidebar-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    background-image: url(../assets/imgs/sidebar_bg.jpg);
+    background-size: cover;
+    background-position: center;
+    opacity: 0.15;
+}
+
+.sidebar-nav-group {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    list-style: none;
+    padding-left: 0px;
+}
+
+// Caret pointing at the selected item
+.sidebar-nav-group .nav-item.selected>a::after {
+    border-right: 15px solid rgb(204, 204, 204);
+    border-top: 15px solid transparent;
+    border-bottom: 15px solid transparent;
+    content: "";
+    display: inline-block;
+    position: absolute;
+    right: -17px;
+    opacity: 1;
+    top: 7px;
+    transition: opacity .15s ease-in, transform 0.4s ease-in-out;
+    transform: translate(-15px, 7px);
+    box-shadow: inset -1px -7px 20px 1px rgba(0, 0, 0, 0.3);
+}
+
+.sidebar.collapsed .nav-item.selected>a::after {
+    transform: translate(-177px, 7px);
+}
+
+// Collapse button: vertical dots when open, hamburger lines when collapsed
+.sidebar-collapse-button {
+    height: 100%;
+    width: 15px;
+    padding: 15px 0;
+    margin: 5px 20px 5px 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    &.collapsed {
+        width: 30px;
+        margin-right: 20px;
+    }
+
+    // Each line starts as a small dot
+    >.sidebar-collapse-button-line {
+        height: 7px;
+        width: 7px;
+        border-radius: 2px;
+        background-color: white;
+        opacity: 1;
+        transition: 0.2s ease-in-out all;
+    }
+
+    // ...and stretches into a line when collapsed
+    &.collapsed>.sidebar-collapse-button-line {
+        height: 3px;
+        width: 100%;
+        border-radius: 3px;
+    }
+}

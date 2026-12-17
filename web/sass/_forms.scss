@@ -1,0 +1,599 @@
+// =============================================================
+// FORMS
+// Inputs, field layout, the .uneditable (read-only) toggle, plus the
+// fuzzy search bar and data tables. Those last two live here because
+// they override .input-field and must stay AFTER it in the cascade.
+// =============================================================
+@use 'variables' as v;
+
+// ---- Inputs ----
+.input-field {
+    // margin-right fails when the parent is too small; calc() always works
+    max-width: calc(100% - 20px);
+    flex: 1 1 auto;
+    height: 30px;
+    color: v.$ui-primary-color;
+    background-color: rgba(0, 0, 0, 0);
+    outline: none;
+    box-shadow: none;
+    border-color: rgba(0, 0, 0, 0);
+    border-bottom: 2px solid rgba(0, 0, 0, 0.2); // underline-only style
+    font-size: 16px;
+    transition: all 0.3s ease-out;
+    text-indent: 5px;
+
+    &.large-field {
+        width: 100%;
+    }
+
+    &.small-field {
+        max-width: 50%;
+    }
+
+    &:hover {
+        border-bottom: 2px solid rgba(0, 0, 0, 0.5);
+    }
+
+    &:focus {
+        border-bottom: 2px solid rgba(0, 0, 0, 0.7) !important;
+        color: black;
+    }
+
+    &.error {
+        @include v.error-field;
+    }
+
+    &.text-right-when-valid:not(:placeholder-shown) {
+        text-align: right;
+    }
+}
+
+textarea.input-field {
+    min-height: 100px;
+    border: none;
+    background-color: rgba(255, 255, 255, 0.3);
+
+    &::placeholder {
+        color: rgb(170, 170, 170);
+    }
+
+    // No underline on textareas, even on hover/focus
+    &:hover,
+    &:focus {
+        border-bottom: 1px solid rgba(0, 0, 0, 0) !important;
+    }
+}
+
+// Turn off fields that aren't relevant (utility-style)
+.input-field.disabled,
+.field-container.disabled,
+.field-container.hidden,
+.field-container.collapse.show.disabled,
+.d-flex.collapse:not(.show) {
+    // Bootstrap's .d-flex would override a closed .collapse
+    display: none !important;
+}
+
+// ---- Field containers ----
+// :where() keeps specificity at 0, so Bootstrap's .col-* widths override this default
+:where(.field-container, .field-container-row) {
+    width: 100%; // full width unless a .col-* class says otherwise
+}
+.field-container,
+.field-container-row {
+    display: inline-flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    position: relative;
+    padding: 0;
+}
+
+.field-container-row {
+    margin-bottom: 20px;
+}
+
+.field-container {
+    &.small-field {
+        max-width: 50%;
+    }
+
+    &.inline {
+        display: inline-flex;
+        max-width: 49%;
+    }
+
+    // Remove Bootstrap column gutters inside fields
+    .col,
+    .col-3,
+    .col-4,
+    .col-6,
+    &.col,
+    &.col-3,
+    &.col-4,
+    &.col-6 {
+        padding-left: 0;
+        padding-right: 0;
+    }
+}
+
+.flex-field-container {
+    max-width: calc(100% - 90px);
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+
+    >.input-field {
+        margin-right: 10px;
+    }
+}
+
+.units-field-container,
+.mini-field {
+    max-width: 70px;
+    display: flex;
+    flex-wrap: wrap;
+    margin-right: 20px;
+}
+
+.units-field-container>.input-field {
+    text-indent: 0px;
+}
+
+.field-container.error {
+    background-color: rgba(255, 0, 0, 0.3);
+}
+
+// Fields shown/hidden based on input from another field
+.field-container.collapse,
+.field-container-row.collapse {
+    display: none;
+
+    &.show {
+        display: inline-flex;
+    }
+}
+
+.field-container.single-line-field {
+    height: 60px;
+}
+
+// ---- Labels ----
+.field-label {
+    width: 100%;
+    height: 20px;
+    transition: all 0.1s ease-out;
+    font-size: 16px;
+    visibility: visible;
+    padding-left: 4px;
+    color: v.$ui-primary-text-color-dark;
+
+    &.checkbox-label {
+        width: calc(100% - 30px);
+        line-height: 25px;
+        height: 25px;
+    }
+
+    &.inline-label {
+        width: auto;
+        margin-right: 20px;
+        line-height: 30px;
+        padding-left: 0;
+    }
+}
+
+.field-container.checkbox-field-container {
+    align-items: center;
+}
+
+// Floating labels: hide the label while the field is empty (placeholder shown)
+.input-field:placeholder-shown~.field-sub-label,
+.input-field:placeholder-shown~.field-label,
+.input-field.invalid~.field-label,
+select.input-field.default~.field-label {
+    visibility: hidden;
+    transform: translateY(-28px);
+    padding-left: 10px;
+    color: hsl(1, 0%, 50%);
+}
+
+select.input-field.default,
+.input-field::placeholder,
+textarea.narrative-field::placeholder {
+    color: hsl(1, 0%, 40%);
+}
+
+// Required indicator. Flex "order: -1" keeps it visually first while it stays
+// after the input in the DOM, so the + sibling selector can hide it once valid.
+.required-indicator {
+    color: #b70606;
+    position: absolute;
+    order: -1;
+    transition: opacity 0.5s;
+}
+
+input.input-field:valid+.required-indicator,
+select.input-field:not(.default)+.required-indicator,
+textarea.input-field:valid+.required-indicator {
+    opacity: 0;
+}
+
+.add-card-container {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+// Only show error styling in edit mode
+*:not(.uneditable) .input-field.error {
+    @include v.error-field;
+}
+
+// =============================================================
+// Read-only (.uneditable) mode: styles inputs for toggling editability
+// =============================================================
+
+// Shared "looks like plain text" styling
+@mixin read-only-field {
+    border-bottom: solid 2px rgba(0, 0, 0, 0);
+    text-indent: 0;
+    margin-bottom: .75rem;
+    appearance: none;
+    pointer-events: none;
+    cursor: default;
+    text-align: left !important; // overrides Bootstrap .text-right
+}
+
+.query-result-pane.result-details-pane .input-field,
+.query-result-pane.result-details-pane .field-label {
+    transition: .3s all;
+}
+
+// Only shown when editing is disabled
+.null-input-indicator,
+.uneditable-units-text {
+    display: none;
+    font-style: italic;
+    font-size: 14px;
+    line-height: 30px;
+}
+
+.uneditable {
+
+    .add-card-button,
+    .add-data-button {
+        display: none;
+    }
+
+    .field-container-row {
+        margin-bottom: 0;
+    }
+
+    // too much space between rows otherwise
+
+    // Checkboxes and labels share a row, so add a margin
+    .checkbox-field-container {
+        margin-bottom: 20px;
+    }
+
+    .checkmark {
+        border: solid 3px rgb(125, 125, 125);
+    }
+
+    .checkmark-container input:checked~.checkmark {
+        border: none;
+        background-color: rgb(125, 125, 125);
+    }
+
+    .input-field,
+    .null-input-indicator,
+    .checkmark-container {
+        @include read-only-field;
+    }
+
+    .field-container {
+        margin-left: 0;
+    }
+
+    // Narrative field extends the full width
+    textarea.input-field {
+        width: 100%;
+        background-color: rgba(0, 0, 0, 0);
+    }
+
+    // Override disabled color styling for selects
+    select.input-field:disabled {
+        color: black;
+    }
+
+    // Move labels above fields
+    .input-field~.field-label:not(.checkbox-label),
+    .field-container .field-label:not(.checkbox-label) {
+        order: -2;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+        margin-bottom: 0;
+        padding-left: 0;
+        transform: unset;
+    }
+
+    .input-field~.field-label,
+    .field-container .field-label {
+        font-size: 20px;
+        height: 26px;
+    }
+
+    .required-indicator {
+        display: none;
+    }
+
+    // Hide blank fields (they show as <null> instead)
+    .input-field:placeholder-shown,
+    select.input-field.default,
+    .input-field:placeholder-shown~.unit-symbol,
+    .flex-field-container~.units-field-container {
+        display: none;
+    }
+
+    .flex-field-container {
+        max-width: 100%;
+    }
+
+    // Show the null/units text in place of blank or unit fields
+    .input-field:placeholder-shown~.null-input-indicator,
+    select.input-field.default~.null-input-indicator,
+    .uneditable-units-text {
+        display: block;
+    }
+
+    // Keep the label visible for blank fields
+    .input-field:placeholder-shown~.field-label:not(.checkbox-label),
+    select.input-field.default~.field-label:not(.checkbox-label) {
+        visibility: visible;
+        color: v.$ui-primary-text-color-dark;
+    }
+
+    // Units fields that should be right-justified
+    .input-with-unit-symbol.text-right,
+    .input-field.text-right-when-valid {
+        margin-right: 0;
+        flex: 0 1 auto;
+    }
+
+    .unit-symbol,
+    .uneditable-units-text {
+        max-width: 100%;
+        flex: 1 1 auto;
+    }
+
+    // Hide the date picker icon
+    .input-field::-webkit-calendar-picker-indicator {
+        display: none;
+        -webkit-appearance: none;
+    }
+}
+
+// Same plain-text look for these non-.uneditable selectors
+.query-result-pane.result-details-pane .uneditable-units-text,
+.input-field.admin-only-edit {
+    @include read-only-field;
+}
+
+// Make sure the $ symbol doesn't overlap the input for money fields
+.query-result-pane.result-details-pane .input-field.money-field.uneditable .unit-symbol-left {
+    margin-left: 5px;
+    width: calc(100% - 35px);
+}
+
+// =============================================================
+// Fuzzy search bar
+// =============================================================
+.fuzzy-search-bar-container {
+    display: flex;
+    height: 80px;
+    width: 100%;
+}
+
+.fuzzy-search-bar {
+    height: v.$fuzzy-search-bar-height;
+    line-height: v.$fuzzy-search-bar-height;
+    border: none;
+    border-bottom: solid 3px v.$ui-primary-color;
+    background-color: rgba(255, 255, 255, 0);
+    transition: 0.3s ease;
+    cursor: pointer;
+    text-indent: 60px; // leave room for the search icon
+    font-size: 20px;
+    color: v.$ui-primary-color;
+    overflow: hidden;
+    resize: none;
+
+    &:focus {
+        cursor: unset;
+        background-color: rgba(255, 255, 255, 0.4);
+        outline: none;
+    }
+}
+
+// Expand when focused or filled in
+.fuzzy-search-bar:focus,
+input.fuzzy-search-bar:not(:placeholder-shown) {
+    width: unset;
+    flex: 1 1 auto;
+    border-radius: 5px;
+}
+
+.fuzzy-search-bar.default,
+.fuzzy-search-bar::placeholder {
+    color: #5d7785;
+}
+
+.fuzzy-search-bar-container>img.search-bar-icon,
+.fuzzy-search-bar-container>button {
+    position: relative;
+    height: 60px;
+    width: 60px;
+    padding: 15px;
+    z-index: -1; // place behind input so the whole input is clickable
+    order: -1; // icon is after the input in the DOM (needed for ~) but shown first
+}
+
+.fuzzy-search-bar:focus~img.search-bar-icon,
+.fuzzy-search-bar:focus~button {
+    z-index: 1; // bring in front when the input background is translucent
+}
+
+// Smaller variant inside climber forms
+.climber-form {
+    .fuzzy-search-bar {
+        font-size: 16px;
+        height: 40px;
+        width: 100%;
+        flex: 1 1 auto;
+        text-indent: 40px;
+        margin-left: -40px;
+        line-height: 40px;
+    }
+
+    .fuzzy-search-bar-container>.search-bar-icon {
+        height: 40px;
+        width: 40px;
+        padding: 5px;
+    }
+
+    .fuzzy-search-bar,
+    .fuzzy-search-bar-container>.search-bar-icon {
+        margin-top: 20px;
+    }
+
+    select.fuzzy-search-bar {
+        text-indent: 5px;
+    }
+}
+
+// =============================================================
+// Standalone data tables
+// =============================================================
+.bcpermits-data-table-wrapper {
+
+    table,
+    .input-field {
+        font-size: 20px;
+    }
+
+    table {
+        border-collapse: separate;
+        border-radius: 10px;
+        border-spacing: 0px;
+    }
+}
+
+.bcpermits-data-table {
+
+    td,
+    th {
+        padding: 4px;
+    }
+
+    th {
+        background-color: #0a4664;
+        color: white;
+        text-align: center;
+
+        // Round the header corners
+        &:first-of-type {
+            border-top-left-radius: 10px;
+        }
+
+        &:last-of-type {
+            border-top-right-radius: 10px;
+        }
+    }
+
+    // For tables with multiple header rows, the whole header is sticky
+    thead {
+        position: sticky;
+        top: 0;
+        padding: 10px;
+    }
+
+    // Round the bottom corners (the > span selectors are for edit mode)
+    tr:last-of-type td:first-of-type,
+    tr:last-of-type td:first-of-type>span {
+        border-bottom-left-radius: 10px;
+    }
+
+    tr:last-of-type td:nth-of-type(5),
+    tr:last-of-type td:nth-of-type(5)>span {
+        border-bottom-right-radius: 10px;
+    }
+
+    tr {
+        height: v.$bcpermits-data-table-row-height;
+    }
+
+    tbody tr {
+        transition: 0.25s all;
+
+        td:not(.no-border) {
+            padding: 2px;
+
+            >span {
+                background: #ffffff20;
+                padding-left: 10px;
+                padding-right: 10px;
+                height: v.$bcpermits-data-table-row-height;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                transition: 0.25s all;
+            }
+        }
+
+        // First/last columns sit flush with the table edge
+        td:first-of-type {
+            padding-left: 0;
+        }
+
+        td:nth-of-type(5) {
+            padding-right: 0;
+        }
+    }
+
+    .input-field {
+        border-bottom: none;
+        border-radius: 5px;
+        height: 100%;
+    }
+
+    .sort-column-button {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        color: white;
+
+        span {
+            flex: 1 0 calc(100% - 20px);
+            font-weight: bold;
+        }
+
+        // Sort arrow appears on hover
+        i {
+            opacity: 0;
+            transition: 0.25s all;
+            width: 15px;
+            float: right;
+            margin-left: 5px;
+        }
+
+        &:hover i {
+            opacity: 1;
+        }
+    }
+}
+
+td.no-border {
+    border: none !important;
+}

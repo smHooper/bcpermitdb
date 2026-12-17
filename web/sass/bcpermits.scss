@@ -1,0 +1,7 @@
+// Entry point: compiles to css/global.css.
+// The order of these @use lines is the cascade order, so keep it as is.
+@use 'base'; // tokens, element defaults, keyframes, header + sidebar layout
+@use 'components'; // buttons, checkbox, switch, select2, tabs, modals, tooltip...
+@use 'forms'; // inputs, .uneditable, fuzzy search, data tables (override .input-field)
+@use 'utilities'; // helper classes + xxl grid (last so they win ties)
+// _variables.scss is loaded by each partial that needs it and emits no CSS.

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset='utf-8'>
+	<meta name="viewport" content="width=device-width,height=device-height, user-scalable=no" />
+	<title>Home - DENA Backcountry Permits</title>
+	<link rel="icon" type="image/x-icon" href="/imgs/favicon.ico">
+	<!--jquery -->
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.1.0/jquery.min.js"></script>
+	<link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.css">
+	<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+	
+	<!--bootstap-->
+	<link href="packages/bootstrap/bootstrap.min.css" rel="stylesheet" id="bootstrap-css" />
+	<script src="packages/bootstrap/bootstrap.min.js"></script>
+	
+	<!-- font awesome -->
+	<link href="packages/fontawesome/css/all.min.css" rel="stylesheet">
+
+	<!--fonts -->
+	<link rel="preconnect" href="https://fonts.gstatic.com">
+	<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+
+
+	<!-- chart.js
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.2.0/chart.min.js"></script> -->
+
+	<!-- Leaflet -->
+	<link rel="stylesheet" href="packages/leaflet/leaflet.css"/>
+	<script src="packages/leaflet/leaflet.js"></script>
+		
+	<link rel="stylesheet" href="css/bcpermits.css">
+	<link rel="stylesheet" href="css/dashboard.css">
+
+</head>
+
+<body>
+	<main id="bcpermits-main-content" class="bcpermits-main">
+		<div class="main-container-with-sidebar">
+			<!--main content -->
+			<div class="main-content-wrapper">
+				<div class="main-dashboard-container container-fluid">
+					<!-- season mountain stats -->
+					<div class="col card-container">
+						<div id="season-mountain-stats-card" class="card dashboard-card">
+							<h4 class="dashboard-card-header">Mountain Stats This Season</h4>
+							<h5 class="w-100 text-center hidden">Total registered climbers: <span class="total-registered-climbers-count"></span></h5>
+							<div class="dashboard-card-body">
+								<table class="bcpermits-dashboard-table bcpermits-data-table mountain-stats-table">
+									<thead>
+										<tr>
+											<th></th>
+											<th>Denali</th>
+											<th>Foraker</th>
+										</tr>
+									</thead>
+									<tbody></tbody>
+								</table>
+								<div class="w-100"></div>
+								<h5 class="w-100 mt-3 mb-1">Backcountry Users</h5>
+								<table class="bcpermits-dashboard-table bcpermits-data-table bc-stats-table">
+									<thead>
+										<tr>
+											<th>On Mountain</th>
+											<th>Done and Off Mountain</th>
+										</tr>
+									</thead>
+									<tbody></tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+
+					<!-- current bc parties map -->
+					<div class="col card-container">
+						<div id="bc-groups-map-card" class="card dashboard-card">
+							<h4 class="dashboard-card-header">Current Backcountry Groups <span class="table-row-counter"></span></h4>
+							<div class="dashboard-card-body">
+								<div id="bc-groups-map" class="col map-container"></div>
+							</div>
+						</div>
+					</div>
+
+					<!-- group status -->
+					<div class="col card-container">
+						<div id="group-status-card" class="card dashboard-card">
+							<h4 class="dashboard-card-header w-100 centered-text">Expedition Status</h4>
+							<div class="dashboard-card-body h-100">
+								<div class="group-status-graph-container">
+									<div class="group-status-row" data-status-code="1">
+										<label class="group-status-bar-label">Pending</label>
+										<div class="group-status-bar-container">
+											<div class="group-status-bar"></div>
+											<div class="group-status-bar-text count-up"></div>
+											<div class="group-status-bar-dropdown">
+												<div class="group-status-bar-dropdown-header">
+													<button class="close text-only-button">&times</button>
+												</div>
+												<div class="group-status-bar-dropdown-content">
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="group-status-row" data-status-code="2">
+										<label class="group-status-bar-label">Ready for review</label>
+										<div class="group-status-bar-container">
+											<div class="group-status-bar"></div>
+											<div class="group-status-bar-text count-up"></div>
+											<div class="group-status-bar-dropdown">
+												<div class="group-status-bar-dropdown-header">
+													<button class="close">&times</button>
+												</div>
+												<div class="group-status-bar-dropdown-content">
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="group-status-row" data-status-code="3">
+										<label class="group-status-bar-label">Confirmed</label>
+										<div class="group-status-bar-container">
+											<div class="group-status-bar"></div>
+											<div class="group-status-bar-text count-up"></div>
+											<div class="group-status-bar-dropdown">
+												<div class="group-status-bar-dropdown-header">
+													<button class="close">&times</button>
+												</div>
+												<div class="group-status-bar-dropdown-content">
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="group-status-row" data-status-code="4">
+										<label class="group-status-bar-label">On mountain</label>
+										<div class="group-status-bar-container">
+											<div class="group-status-bar"></div>
+											<div class="group-status-bar-text count-up"></div>
+											<div class="group-status-bar-dropdown">
+												<div class="group-status-bar-dropdown-header">
+													<button class="close">&times</button>
+												</div>
+												<div class="group-status-bar-dropdown-content">
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="group-status-row" data-status-code="5">
+										<label class="group-status-bar-label">Off mountain</label>
+										<div class="group-status-bar-container">
+											<div class="group-status-bar"></div>
+											<div class="group-status-bar-text count-up"></div>
+											<div class="group-status-bar-dropdown">
+												<div class="group-status-bar-dropdown-header">
+													<button class="close">&times</button>
+												</div>
+												<div class="group-status-bar-dropdown-content">
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="group-status-row" data-status-code="6">
+										<label class="group-status-bar-label">Cancelled</label>
+										<div class="group-status-bar-container">
+											<div class="group-status-bar"></div>
+											<div class="group-status-bar-text count-up"></div>
+											<div class="group-status-bar-dropdown">
+												<div class="group-status-bar-dropdown-header">
+													<button class="close">&times</button>
+												</div>
+												<div class="group-status-bar-dropdown-content">
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- expeditions that still need to pay and turn in application -->
+					<div class="col card-container double-height-card">
+						<div id="missing-sup-fee-groups-card" class="card dashboard-card">
+							<h4 class="dashboard-card-header">Missing SUP or Climber Fee <span class="table-row-counter"></span></h4>
+							<div class="dashboard-card-body">
+								<table class="bcpermits-dashboard-table bcpermits-data-table tight-layout">
+									<thead>
+										<tr>
+											<th class="col-4">
+												<button class="text-only-button sort-column-button" data-field-name="expedition_name">
+													<span>Name</span>
+													<i class="fa fa-solid fa-sort fa-circle-sort-up"></i>
+												</button>
+											</th>
+											<th>
+												<button class="text-only-button sort-column-button sorted" data-field-name="days_to_departure">
+													<span>Days to Departure</span>
+													<i class="fa fa-solid fa-sort fa-circle-sort-up"></i>
+												</button>
+											</th>
+											<th>Missing SUP App.</th>
+											<th>Missing Fee</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr class="cloneable hidden">
+											<td><a href="expeditions.html?id={expedition_id}" target="_blank">{expedition_name}</a></td>
+											<td class="centered-text">{days_to_departure}</td>
+											<td class="centered-text">{missing_sup}</td>
+											<td class="centered-text">{missing_payment}</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+
+					<!-- breifings per day -->
+					<div class="col card-container wide">
+						<div class="card dashboard-card">
+							<h4 class="dashboard-card-header w-100 centered-text">Scheduled Expedition Briefings per Day</h4>
+							<div class="scrollable-chart-and-axis-wrapper">
+								<div class="scrollable-chart-outer-wrapper">
+									<div class="scrollable-chart-inner-wrapper">
+										<canvas id="daily-briefings-chart" class="bcpermits-chart" height="310"></canvas>
+									</div>
+								</div>
+								<!-- for a horizontally scrollable chart, the axis has to be a separate plot outside the scrollable div-->
+								<canvas id="daily-briefings-axis" class="bcpermits-chart" height="310" width="0"></canvas>
+							</div>
+						</div>
+					</div>
+
+					<!-- overdue parties -->
+					<div class="col card-container">
+						<div id="overdue-parties-card" class="card dashboard-card">
+							<h4 class="dashboard-card-header">Overdue Parties <span class="table-row-counter"></span></h4>
+							<div class="dashboard-card-body">
+								<table class="bcpermits-dashboard-table bcpermits-data-table tight-layout">
+									<thead>
+										<tr>
+											<th class="col-4">
+												<button class="text-only-button sort-column-button" data-field-name="expedition_name">
+													<span>Expedition Name</span>
+													<i class="fa fa-solid fa-sort fa-circle-sort-up"></i>
+												</button>
+											</th>
+											<th>
+												<button class="text-only-button sort-column-button sorted" data-field-name="days_to_departure">
+													<span>Days Overdue</span>
+													<i class="fa fa-solid fa-sort fa-circle-sort-up"></i>
+												</button>
+											</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr class="cloneable hidden">
+											<td><a href="{page_name}.html?id={expedition_id}" target="_blank">{expedition_name}</a></td>
+											<td class="centered-text">{days_overdue}</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+
+					<!-- flagged and solo expeditions -->
+					<div id="flagged-group-card-container" class="col card-container">
+						<div id="flagged-groups-card" class="card dashboard-card ">
+							<h4 class="dashboard-card-header">Flagged Expeditions <span class="table-row-counter"></span></h4>
+							<div class="dashboard-card-body mt-0">
+								<table class="bcpermits-dashboard-table bcpermits-data-table tight-layout">
+									<thead>
+										<tr>
+											<th>
+												<button class="text-only-button sort-column-button" data-field-name="expedition_name">
+													<span>Expedition</span>
+													<i class="fa fa-solid fa-sort fa-circle-sort-up"></i>
+												</button>
+											</th>
+											<th>
+												<button class="text-only-button sort-column-button sorted" data-field-name="departure">
+													<span>Departure</span>
+													<i class="fa fa-solid fa-sort fa-circle-sort-up"></i>
+												</button>
+											</th>
+											<th>Commments</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr class="cloneable hidden">
+											<td><a href="expeditions.html?id={expedition_id}&flaggedWarning=false" target="_blank">{expedition_name}</a></td>
+											<td class="centered-text">{departure}</td>
+											<td>{flagged_comments}</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+		</div>
+	</main>
+	 <!-- loading indicator should be hidden and will only be shown when loading data -->
+	<div id="loading-indicator-background" class="modal-background modal-background-light hidden" ></div>
+	<div id="loading-indicator" class="hidden"></div>
+
+	<!--alert/message modal -->
+	<div class="modal fade" id="alert-modal" tabindex="-1" role="dialog" aria-labelledby="" aria-hidden="true"></div>
+
+	<script src="js/bcpermits.js"></script>
+	<script src="js/dashboard.js"></script>
+
+</body>
+
+</html>

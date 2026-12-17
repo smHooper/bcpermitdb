@@ -1,0 +1,587 @@
+@use 'variables' as v;
+@use 'base';
+@use 'bcpermits';
+// ==========================================================
+// Variables
+// ==========================================================
+
+// Breakpoint where the layout switches from stacked to 3 columns
+$desktop-breakpoint: 992px;
+
+// Brand / UI colors
+//v.$ui-primary-text-color-dark: #00679b; // table headers, sort buttons, borders
+$ui-primary-text-color-dark-muted: #4d819b; // card header text
+$table-header-bg: rgb(230, 230, 230);
+$tooltip-bg: rgba(255, 255, 255, 0.7);
+
+// Group status bar colors, keyed by status code
+$status-colors: (
+    1: v.$ui-primary-color,
+    2: #147390,
+    3: v.$burnt-orange,
+    4: v.$ui-primary-highlight-color,
+    5: v.$night-bordeaux,
+    6: v.$dark-slate-grey
+);
+
+// ==========================================================
+// Page layout
+// ==========================================================
+
+.main-content-wrapper {
+    padding: 10px 0 0 0;
+}
+
+.row {
+    &.short-row {
+        height: 350px;
+    }
+
+    &.tall-row {
+        // full viewport minus header and padding
+        height: calc(100vh - 60px - 3rem);
+    }
+}
+
+// Dashboard grid: small-screen default is a single stacked column
+.main-dashboard-container {
+    display: grid;
+    grid-template-columns: auto;
+    grid-auto-rows: 220px;
+    flex-wrap: wrap;
+    height: 100%;
+    overflow-y: auto;
+    row-gap: 0.75rem;
+    grid-auto-flow: dense; // backfill gaps left by differently sized cards
+}
+
+.dashboard-col {
+    padding: 0;
+}
+
+.card-container {
+    grid-row: span 2;
+    padding-right: 8px;
+    padding-left: 8px;
+    display: flex;
+    flex-direction: column;
+    row-gap: 15px;
+    max-width: calc(100vw - 60px);
+
+    &.half-height-card {
+        grid-row: span 1;
+    }
+
+    &.double-height-card {
+        grid-row: span 4;
+    }
+
+    // all cards span one column in small-screen mode
+    &.wide {
+        grid-column: span 1;
+    }
+}
+
+.small-row {
+    max-height: 400px;
+}
+
+// small-screen mode: the first card's position must be set explicitly
+.card-container:first-of-type {
+    grid-row-start: 1;
+    grid-column-start: 1;
+}
+
+.card-container:not(.half-height-card):first-of-type {
+    grid-row: span 2;
+}
+
+// also set explicitly for small screens
+#flagged-group-card-container {
+    grid-row: 3 / 4;
+    grid-column-start: 1;
+}
+
+#solo-climbers-card-container {
+    grid-column-start: 1;
+}
+
+// Wider than tablet: switch to the "normal" 3-column layout
+// (kept after the base rules so it overrides them at equal specificity)
+//@media (min-width: $desktop-breakpoint) {
+@include v.respond-above($desktop-breakpoint) {
+    .main-dashboard-container {
+        grid-template-columns: repeat(3, 33.3%);
+    }
+
+    .card-container.wide {
+        grid-column: span 2;
+    }
+
+    #flagged-group-card-container {
+        grid-row: 5 / 7;
+        grid-column-start: 2;
+    }
+
+    #solo-climbers-card-container {
+        grid-column-start: 2;
+    }
+}
+
+// ==========================================================
+// Cards
+// ==========================================================
+
+.card.dashboard-card {
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 1px 4px 8px rgb(0 0 0 / 20%);
+    background-color: rgba(255, 255, 255, 0.5);
+    height: 100%;
+    width: 100%;
+    flex-direction: column;
+    display: flex;
+}
+
+.dashboard-card {
+    &.half-height-card {
+        // half the container minus half the 15px row gap
+        max-height: calc(50% - 7.5px);
+        flex: 0 1 calc(50% - 7.5px);
+    }
+
+    .dashboard-card-header {
+        border: none;
+        background-color: transparent;
+        width: 100%;
+        text-align: center;
+        height: 1.75rem;
+        padding: 0;
+        align-items: center;
+        color: $ui-primary-text-color-dark-muted;
+    }
+}
+
+// Wraps row counts in parentheses, e.g. "(12)"
+.table-row-counter {
+    &::before {
+        content: "(";
+    }
+
+    &::after {
+        content: ")";
+    }
+}
+
+.dashboard-card-body {
+    justify-content: center;
+    display: flex;
+    flex-wrap: wrap;
+    overflow-y: auto;
+    overflow-x: hidden; // prevent slivers of tables from showing a horizontal scroll bar
+}
+
+#group-status-card .dashboard-card-body {
+    overflow: unset; // pop-up shouldn't trigger scroll
+}
+
+// ==========================================================
+// Dashboard tables
+// ==========================================================
+
+.bcpermits-dashboard-table {
+    min-width: 300px;
+    font-size: 20px;
+    max-height: 100%;
+
+    // remove borders and set cell padding on the table and its cells
+    &,
+    th,
+    td {
+        border: none;
+        padding: 0.5rem 1rem;
+    }
+
+    // compact variant
+    &.tight-layout {
+        width: 100%;
+        font-size: 15px;
+
+        th,
+        td {
+            padding: unset;
+        }
+    }
+
+    // sticky header row
+    th {
+        color: v.$ui-primary-text-color-dark;
+        font-weight: bold;
+        position: sticky;
+        top: 0;
+        text-align: center;
+        background-color: $table-header-bg;
+
+        // sticky th doesn't keep its bottom border when scrolled, so fake it
+        &:after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            border-bottom: 2px solid v.$ui-primary-text-color-dark;
+        }
+    }
+
+    tbody {
+        overflow-y: auto;
+
+        tr {
+            height: 55px;
+        }
+    }
+}
+
+.bcpermits-data-table {
+    thead tr {
+        height: 45px;
+    }
+
+    .sort-column-button {
+        color: v.$ui-primary-text-color-dark;
+    }
+}
+
+// Season / mountain stats card uses smaller, tighter tables
+#season-mountain-stats-card {
+    .bcpermits-dashboard-table {
+        font-size: 16px;
+
+        tr {
+            height: 35px;
+        }
+    }
+
+    // center every column except the first
+    .mountain-stats-table td:not(:first-of-type),
+    .bc-stats-table td {
+        text-align: center;
+    }
+
+    .dashboard-card-body>* {
+        max-width: 350px;
+    }
+}
+
+// ---------- mountain stats table ----------
+.total-registered-climbers-count {
+    font-weight: 600;
+}
+
+.cancelled-row td {
+    color: #888;
+    font-style: italic;
+}
+
+// ==========================================================
+// Group status graph
+// ==========================================================
+
+.group-status-graph-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+}
+
+.group-status-row {
+    width: 100%;
+    height: 60px;
+    display: inline-flex;
+
+    // color each bar by its status code
+    @each $code, $color in $status-colors {
+        &[data-status-code="#{$code}"] .group-status-bar {
+            background-color: $color;
+        }
+    }
+}
+
+.group-status-bar-container {
+    width: calc(100% - 200px);
+    background-color: rgba(0, 0, 0, 0);
+    transition: 0.2s all;
+    display: flex;
+    flex-wrap: nowrap;
+    position: relative;
+    margin-left: 20px;
+
+    // clickable everywhere inside the container
+    &,
+    * {
+        cursor: pointer;
+    }
+
+    // disabled: no interaction and default cursor
+    &.disabled {
+
+        &,
+        .group-status-bar,
+        .group-status-bar-text {
+            pointer-events: none;
+            cursor: default;
+        }
+    }
+
+    &:hover {
+        background-color: rgba(0, 0, 0, 0.1);
+    }
+}
+
+.group-status-bar-label,
+.group-status-bar-text {
+    width: 200px;
+    height: 100%;
+    line-height: 60px;
+    font-size: 20px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.group-status-bar-text {
+    width: 60px;
+    font-size: 30px;
+    text-align: left;
+}
+
+.group-status-bar {
+    height: 100%;
+    max-width: calc(100% - 90px);
+    width: 0; // width is animated from JS
+    transition: 0.4s width;
+    margin-right: 15px;
+
+    &.no-width {
+        margin-right: 0; // make 0s align with the left side of other bars
+    }
+}
+
+// Drop-down list of groups under each bar
+.group-status-bar-dropdown {
+    width: 100%;
+    position: absolute;
+    z-index: 100;
+    top: 60px;
+    height: 0;
+    transition: 0.3s height;
+    background-color: #023047;
+    color: white;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow-y: auto;
+
+    // hide all content when the dropdown is collapsed
+    * {
+        display: none;
+    }
+
+    &.show {
+        height: auto;
+        max-height: 300px;
+        padding: 10px;
+
+        // reveal content when expanded
+        * {
+            display: flex;
+        }
+    }
+}
+
+.group-status-bar-dropdown-header {
+    width: 100%;
+    height: 30px;
+    display: flex;
+    justify-content: flex-end;
+
+    >.close {
+        color: white;
+        height: 100%;
+        margin-right: 15px;
+    }
+}
+
+.group-status-bar-dropdown-content {
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+.group-status-link {
+    width: 100%;
+    font-size: 20px;
+    color: white;
+    margin-bottom: 10px;
+
+    &:hover {
+        color: white;
+        background-color: #ffffff44;
+    }
+}
+
+// ==========================================================
+// Text helpers
+// ==========================================================
+
+.huge-text {
+    font-size: 120px;
+    line-height: 100px;
+    white-space: nowrap;
+}
+
+.large-text {
+    font-size: 50px;
+}
+
+// ==========================================================
+// Needs-review bars
+// ==========================================================
+
+// wrapper for both bars
+.review-bars-container {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.needs-review-bar-container {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.needs-review-bar-label {
+    width: 100%;
+    font-size: 18px;
+}
+
+.review-bar-and-text-container {
+    width: 100%;
+    display: flex;
+    text-decoration: none !important;
+}
+
+.needs-review-text {
+    padding-left: 15px;
+    line-height: 40px;
+    color: black;
+    text-decoration: none;
+}
+
+.needs-review-bar {
+    height: 40px;
+    width: 0px; // width is animated from JS
+    max-width: calc(100% - 60px) !important;
+    transition: 0.5s all;
+}
+
+#needs-full-review-bar {
+    background-color: #f56761;
+}
+
+#needs-partial-review-bar {
+    background-color: #42d6e6;
+}
+
+// ==========================================================
+// Scrollable chart (fixed y-axis canvas over scrolling chart)
+// ==========================================================
+
+.scrollable-chart-and-axis-wrapper {
+    position: relative;
+    width: 100%;
+    height: calc(100% - 1.5rem);
+
+    // axis canvas sits on top and lets clicks pass through
+    >canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+    }
+}
+
+.scrollable-chart-outer-wrapper {
+    width: calc(100% - 15px);
+    float: right;
+    overflow-x: auto;
+    height: 100%;
+}
+
+.scrollable-chart-inner-wrapper {
+    height: calc(100% - 20px);
+    position: relative;
+}
+
+// ---------- chart tooltip ----------
+.bcpermits-chart-tooltip {
+    background: $tooltip-bg;
+    border-radius: 3px;
+    color: white;
+    position: absolute;
+    transform: translate(-50%, 0px); // center horizontally on the anchor point
+    transition: all 0.2s ease 0s;
+    padding: 6px;
+
+    .tooltip-arrow {
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -12px;
+        width: 24px;
+        height: 12px;
+        overflow: hidden; // clips the rotated square to a triangle
+
+        // rotated square forms the arrow tip
+        &::after {
+            content: "";
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(45deg);
+            background-color: $tooltip-bg;
+        }
+
+        // flipped arrow, shown above the tooltip
+        &.top {
+            top: -12px;
+            transform: rotate(180deg);
+        }
+    }
+}
+
+// ==========================================================
+// Map
+// ==========================================================
+
+.map-container {
+    height: 370px;
+}
+
+#bc-groups-map-card {
+
+    // cluster count label
+    .marker-cluster div {
+        background-color: rgba(v.$ui-primary-highlight-color, 0.6); // same as #fb850099
+        color: white;
+        font-weight: bold;
+        border-radius: 15px;
+        font: 16px "Lato", sans-serif;
+    }
+
+    // cluster halo
+    .marker-cluster {
+        background-color: rgba(v.$ui-primary-highlight-color, 0.6);
+    }
+}

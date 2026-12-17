@@ -1,0 +1,137 @@
+// =============================================================
+// VARIABLES + MIXINS
+// Compile-time helpers only; this file emits no CSS by itself.
+// Colors stay as CSS custom properties in :root (see _base.scss)
+// so they can change at runtime.
+// =============================================================
+
+// ---- Layout sizes ----
+$header-height: 60px; // top header menu; also offsets sidebar/content
+$sidebar-width: 250px;
+$sidebar-collapsed-width: 60px;
+
+// ---- Breakpoints / grid (media queries can't use var()) ----
+$breakpoint-xxl: 1400px;
+$grid-columns: 12; // number of columns in the xxl grid
+
+// ---- Colors only used in Sass ----
+
+$dark-slate-grey: #335c67;
+$vanilla-custard: #fff3b0;
+$honey-bronze: #e09f3e;
+$yellow-ochre: #de8e11;
+$burnt-orange: #c7431a;
+$night-bordeaux: #540b0e;
+$bg-dark: #062b17;//#062d25;
+$color-nav-selected: $burnt-orange;
+$color-nav-hover: $yellow-ochre;
+$honey-bronze-desaturated: #bfa173;
+
+// ---- Repeated shadows ----
+$shadow-button: 0 4px 6px 1px rgb(0 0 0 / 15%);
+$shadow-button-focus: 5px 5px 20px 3px rgba(0 0 0 / 25%);
+$shadow-hover-lift: 8px 8px 20px 6px rgba(0 0 0 / 40%);
+$shadow-tab-panel: 0 5px 8px 2px rgb(0 0 0 / 30%);
+
+// ---- Mixins ----
+
+// Wrap styles in a min-width media query
+@mixin respond-above($width) {
+    @media (min-width: $width) {
+        @content; // the caller's styles are injected here
+    }
+}
+
+// Transparent field with only a bottom border (select2 boxes, query options)
+@mixin underline-field($alpha: 0.2) {
+    background-color: rgba(0, 0, 0, 0);
+    border: none;
+    border-bottom: solid rgba(0, 0, 0, $alpha) 2px;
+    border-radius: 0;
+    transition: all 0.2s;
+    align-self: flex-end;
+}
+
+// Red outline + glow for invalid inputs
+@mixin error-field {
+    border: 2px solid rgba(255, 0, 0, 0.3);
+    box-shadow: 0px 0px 7px 2px hsl(0deg 62% 43% / 50%);
+}
+
+
+
+// fonts
+@font-face {
+    font-family: "Alfa Slab";
+    src: url("../../assets/fonts/AlfaSlabOne-Regular.woff2") format("woff2"); 
+}
+@font-face {
+    font-family: "Crimson Pro";
+    src: url("../../assets/fonts/CrimsonPro-VariableFont_wght.woff2") format("woff2") tech("variations");
+}
+@font-face {
+    font-family: "Josefin Sans";
+    src: url("../../assets/fonts/JosefinSans-VariableFont_wght.woff2") format("woff2") tech("variations");
+}
+@font-face {
+    font-family: "League Gothic";
+    src: url("../../assets/fonts/LeagueGothic-Regular-VariableFont_wdth.woff2") format("woff2") tech("variations");
+}
+@font-face {
+    font-family: "League Spartan";
+    src: url("../../assets/fonts/LeagueSpartan-VariableFont_wdth.woff2") format("woff2") tech("variations");
+}
+@font-face {
+    font-family: "Libre Caslon";
+    src: url("../../assets/fonts/LibreCaslonText-Regular.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Libre Caslon";
+    src: url("../../assets/fonts/LibreCaslonText-Bold.woff2") format("woff2");
+    font-weight: bold;
+}
+@font-face {
+    font-family: "Libre Caslon";
+    src: url("../../assets/fonts/LibreCaslonText-Italic.woff2") format("woff2");
+    font-style: italic;
+}
+@font-face {
+    font-family: "Oswald";
+    src: url("../../assets/fonts/Oswald-VariableFont_wght.woff2") format("woff2") tech("variations");
+}
+@font-face {
+    font-family: "Source Serif 4";
+    src: url("../../assets/fonts/SourceSerif4-VariableFont_wght.woff2") format("woff2") tech("variations");
+}
+@font-face {
+    font-family: "Source Sans 3";
+    src: url("../../assets/fonts/SourceSans3-VariableFont_wght.woff2") format("woff2") tech("variations");
+}
+
+$font-family-sans: 'Source Sans 3', sans-serif;
+$font-family-serif: 'Libre Caslon', serif;
+$font-family-display: 'Josefin Sans', sans-serif;
+
+
+// ---- Design tokens 
+$ui-primary-color: $honey-bronze;
+$ui-primary-text-color-dark: $night-bordeaux;
+$ui-primary-text-color-light: $vanilla-custard;
+$ui-desaturated-color: $honey-bronze-desaturated;
+$ui-bg-dark-blue: $bg-dark;
+$ui-primary-highlight-color: $burnt-orange;
+$ui-secondary-highlight-color: $yellow-ochre;
+$ui-bg-light-gray: #e6e6e6;
+$ui-bg-lighter-gray: #f9f9f9;
+$bcpermits-header-menu-height: 60px;
+$fuzzy-search-bar-height: 60px;
+$bcpermits-data-table-row-height: 60px;
+$sunrise-linear-gradient-blue: #5abccd;
+$sunrise-linear-gradient-yellow: #ffe7aa;
+$sunrise-linear-gradient-colors: $sunrise-linear-gradient-yellow,
+$sunrise-linear-gradient-blue;
+
+// other vars
+$breakpoint-xxl: 1400px; 
+$grid-columns: 12; // drives the xxl grid loop
+$shadow-button: 0 4px 6px 1px rgb(0 0 0 / 15%); // repeated box-shadow value
