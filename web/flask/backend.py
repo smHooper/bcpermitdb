@@ -26,6 +26,7 @@ from flask import (
     send_from_directory,
 )
 from flask_mail import Mail, Message
+from flask.json.provider import DefaultJSONProvider
 
 import logging
 from logging.config import dictConfig
@@ -264,6 +265,41 @@ def internal_server_error(error):
 if not app.config.from_mapping(app_config):
     raise IOError(f'Could not read CONFIG_FILE: {dbutils.CONFIG_FILE}')
 
+
+class LocalDateJSONProvider(DefaultJSONProvider):
+    """
+    JSON provider that serializes dates in ISO 8601 format. Routes must
+    respond with `jsonify(response)` to use it
+    """
+
+    @staticmethod
+    def default(o):
+        """Converts objects that JSON can't serialize natively.
+
+        Args:
+            o: The object to convert.
+
+        Returns:
+            An ISO 8601 string for dates and datetimes, otherwise the
+            result of Flask's default conversion.
+        """
+        # Check datetime first, since it's a subclass of date
+        if isinstance(o, datetime):
+            # Naive values get no offset, so JavaScript reads them as local
+            return o.isoformat(timespec='seconds')
+
+        if isinstance(o, date):
+            # A bare 'YYYY-MM-DD' would be read by JavaScript as UTC
+            return f'{o.isoformat()}T00:00:00'
+
+        # Let Flask handle Decimal, UUID, dataclasses, etc.
+        return DefaultJSONProvider.default(o)
+
+
+app = Flask(__name__)
+
+# Use the custom provider for jsonify() and returned dicts/lists
+app.json = LocalDateJSONProvider(app)
 
 ######### Row-level PII access auditing ##################
 # audit_schema = 'audit' if schema == 'public' else f'audit_{schema}'

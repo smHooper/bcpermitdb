@@ -241,29 +241,6 @@ def query_db(query_params:dict):
         return response_data
 
 
-
-def sanitize_query_value(value: Base) -> Base:
-    """
-    Python datetime.date* types are converted to strings in the JSON response 
-    with a GMT timezone. When converting to a Javascript Date, this pushes the 
-    local time back 8/9 hours (depending on Daylight Savings). To prevent this,
-    just convert all datetime.date* types to string. Then when the Javascript
-    Date() constructor is called, it assumes local time and converts 
-    appropriately
-    
-    Args:
-        value: The value returned for a single column in a SQLAlchemy Query 
-            result
-
-    Returns: 
-        value of any type (except datetime/date)
-    """
-    if isinstance(value, (datetime.date, datetime.datetime)):
-        value = value.strftime('%Y-%m-%d %H:%M')
-
-    return value
-
-
 def select_result_to_dict(
         result: CursorResult
     ) -> list[dict]:
