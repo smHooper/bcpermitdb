@@ -7,11 +7,13 @@ from sqlalchemy import (
     BOOLEAN, ColumnElement, Date, Select,
     and_, asc, cast, desc, func, literal_column, or_, select, true
 )
+from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import TIMESTAMP
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.engine.row import Row
 from sqlalchemy.orm import Query, Session
 from sqlalchemy.sql.elements import BinaryExpression
+from sqlalchemy.sql.selectable import TableValuedAlias, TableValuedColumn
 
 
 from .config import get_environment, load_config, SCHEMA_MAP
@@ -464,7 +466,10 @@ def _validate_dates(
     return start, end
 
 
-def _night_series(start: date, end: date):
+def _night_series(
+        start: date, 
+        end: date
+    ) -> tuple[TableValuedAlias, TableValuedColumn]:
     """
     One row per night from `start` through `end` inclusive. Returns the
     aliased series (to join) and a DATE expression for each night.
@@ -477,9 +482,9 @@ def _night_series(start: date, end: date):
         cast(start, TIMESTAMP),
         cast(end, TIMESTAMP),
         literal_column("interval '1 day'"),
-    ).alias('n')
+    ).alias('night')
     
-    return series, cast(series.column, Date)
+    return series, cast(series.column, Date).label('night')
 
 
 class PermitQuery:
@@ -517,12 +522,16 @@ class PermitQuery:
             self,
             stmt: Select | None = None,
             joined: frozenset = frozenset(),
-            sealed: bool = False
+            sealed: bool = False,
+            night_column: TableValuedColumn | None = None,
     ):
         # Default base selects only the permit number; add more explicitly
         self._stmt = stmt if stmt is not None else select(Permit.permit_number)
         self._joined = joined    # names of joins already applied
         self._sealed = sealed    # True once filter() wrapped the statement
+        # Store a reference the series column created by _night_series(), so it 
+        #   can be used in other query constructs like a GROUP BY clause
+        self._night_column = night_column 
 
     # ------------------------------------------------------------------
     # Internals
@@ -532,13 +541,26 @@ class PermitQuery:
             self,
             stmt: Select,
             joined: frozenset | None = None,
-            sealed: bool | None = None
+            sealed: bool | None = None,
+            night_column: ColumnElement | None = None,
     ) -> PermitQuery:
-        # New instance each time keeps a shared base query immutable
+        """Copy the query, carrying over any state that isn't overridden.
+
+        Args:
+            stmt: Statement for the new instance.
+            joined: Names of applied joins.
+            sealed: Whether filter() has wrapped the statement.
+            night_column: Date expression for each night.
+
+        Returns:
+            A new PermitQuery.
+        """
         return PermitQuery(
             stmt,
             self._joined if joined is None else joined,
             self._sealed if sealed is None else sealed,
+            # "is None" matters: SQL expressions can't be tested for truth
+            self._night_column if night_column is None else night_column,
         )
 
 
@@ -667,25 +689,45 @@ class PermitQuery:
             Itinerary.backcountry_unit_number.in_(unit_numbers)
         ))
 
+    @property
+    def night_column(self) -> ColumnElement:
+        """Date expression for each night, for use in GROUP BY.
+
+        Raises:
+            ValueError: If on_nights() hasn't been called.
+        """
+        if self._night_column is None:
+            raise ValueError('Call on_nights() before using night_column')
+        return self._night_column
+
 
     def on_nights(self, start: date, end: date) -> PermitQuery:
-        """
-        Expand to one row per permit per night slept in [start, end].
+        """Expand to one row per itinerary per night slept.
+
+        Args:
+            start: First night to include.
+            end: Last night to include.
+
+        Returns:
+            A new PermitQuery with a `night` column.
+
+        Raises:
+            ValueError: If already applied or the dates are invalid.
         """
         q = self._with_itineraries()
-        
         if 'nights' in q._joined:
             raise ValueError('on_nights() can only be applied once')
-        
+
         series, night = _night_series(start, end)
         stmt = (
             q._stmt
-            # Inner join: keep only nights covered by an itinerary
+            # Inner join keeps only nights covered by an itinerary
             .join(series, _slept_on(night))
+            # Label it so subqueries can refer to .c.night
             .add_columns(night.label('night'))
         )
-        
-        return q._clone(stmt, q._joined | {'nights'})
+        # Pass by keyword so it can't land in the `sealed` slot
+        return q._clone(stmt, q._joined | {'nights'}, night_column=night)
 
     # ------------------------------------------------------------------
     # BRFC filters
