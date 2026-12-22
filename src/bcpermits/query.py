@@ -934,7 +934,7 @@ def nightly_occupancy(
     series, night = _night_series(start, end)
     stmt = (
         select(
-            night.label('night'),
+            night,
             BackcountryUnit.unit_number.label('unit_number'),
             BackcountryUnit.unit_name.label('unit_name'),
             BackcountryUnit.quota,
@@ -970,3 +970,79 @@ def nightly_occupancy(
         stmt = stmt.where(BackcountryUnit.unit_number.in_(unit_numbers))
     
     return stmt
+
+
+def nightly_party_sizes(
+        start: date,
+        end: date,
+        unit_numbers: list[int] | None = None,
+) -> Select:
+    """Count each party's members per unit per night.
+
+    Args:
+        start: First night to include.
+        end: Last night to include.
+        unit_numbers: Units to include. All units if omitted.
+
+    Returns:
+        Select with permit_number, night, unit_number and party_size.
+    """
+    q = PermitQuery().on_nights(start, end)
+    if unit_numbers:
+        q = q.in_units(unit_numbers)
+
+    q = q.select(
+        Itinerary.backcountry_unit_number.label('unit_number'),
+        # Distinct guards against duplicate itinerary rows
+        func.count(PartyMember.id.distinct()).label('party_size'),
+    )
+    # permit_number is already selected by the base query
+    return q.stmt.group_by(
+        Permit.permit_number,
+        q.night_column,
+        Itinerary.backcountry_unit_number,
+    )
+
+
+def occupancy_with_parties(
+        start: date,
+        end: date,
+        unit_numbers: list[int] | None = None,
+) -> Select:
+    """Join nightly unit occupancy to the parties making it up.
+
+    Args:
+        start: First night to include.
+        end: Last night to include.
+        unit_numbers: Units to include. All units if omitted.
+
+    Returns:
+        Select with one row per unit, night and party.
+    """
+    # Ordering is applied to the outer query instead
+    occupancy = (
+        nightly_occupancy(start, end, unit_numbers)
+        .order_by(None)
+        .subquery('occupancy')
+    )
+    parties = (
+        nightly_party_sizes(start, end, unit_numbers)
+        .subquery('party_nights')
+    )
+
+    return (
+        select(occupancy, parties.c.permit_number, parties.c.party_size)
+        # Outer join keeps unit-nights with nobody in them
+        .outerjoin(
+            parties,
+            and_(
+                parties.c.night == occupancy.c.night,
+                parties.c.unit_number == occupancy.c.unit_number,
+            ),
+        )
+        .order_by(
+            occupancy.c.night,
+            occupancy.c.unit_number,
+            parties.c.permit_number,
+        )
+    )
