@@ -901,10 +901,18 @@ class PermitQuery:
         return self._stmt
 
 
-    def sql(self) -> str:
-        """Get the compiled underlying SQL (mostly for debugging)"""
-        return self.stmt.compile(compile_kwargs={"literal_binds": True})
+    def sql(self, session) -> str:
+        """
+        Thin wrapper to get compiled SQL from the stmt
 
+        Args:
+            session (_type_): SqlAlchemy session
+
+        Returns:
+            str: SQL string
+        """
+        return get_sql(self.stmt, session)
+    
     
     def all(self, session: Session, limit: int | None = 1000) -> list[dict]:
         """Execute and return rows as dicts; pass limit=None for no cap."""
@@ -923,6 +931,31 @@ class PermitQuery:
         sub = self._stmt.order_by(None).subquery()
         
         return session.scalar(select(func.count()).select_from(sub))
+
+
+def get_sql(stmt: Select, session: Session) -> str:
+    """
+    Get the compiled underlying SQL from a Select statement 
+    (mostly for debugging).
+
+    Returns:
+        The SQL with schema names and parameter values inlined.
+    """
+    # Passing the statement helps pick the right bind if there are several
+    bind = session.get_bind(clause=stmt)
+    schema_map = bind.get_execution_options().get('schema_translate_map')
+
+    compiled = stmt.compile(
+        # Needed to render Postgres features such as DISTINCT ON
+        dialect=postgresql.dialect(),
+        schema_translate_map=schema_map,
+        # Only substitute schema names if there is a map to apply
+        render_schema_translate=schema_map is not None,
+        compile_kwargs={'literal_binds': True},
+    )
+
+    # compile() returns a Compiled object, so convert it to a string
+    return str(compiled)
 
 
 def nightly_occupancy(

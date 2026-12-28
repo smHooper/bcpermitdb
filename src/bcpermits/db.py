@@ -66,6 +66,8 @@ def get_engine(
             db_url(config, access=access.upper()), 
             **kwargs   
         )
+        # Add schema explicitly to Select statements
+        .execution_options(schema_translate_map={None: schema})
     )
 
 
