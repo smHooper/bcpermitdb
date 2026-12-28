@@ -1,6 +1,7 @@
 .venv/*
 web/packages/*
 scratch.sql
+web/flask/logs/*
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
