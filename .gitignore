@@ -1,6 +1,6 @@
 .venv/*
 web/packages/*
-scatch.sql
+scratch.sql
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
