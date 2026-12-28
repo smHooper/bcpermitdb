@@ -497,8 +497,8 @@ input.fuzzy-search-bar:not(:placeholder-shown) {
     }
 
     th {
-        background-color: #0a4664;
-        color: white;
+        background-color: v.$bg-dark;
+        color: v.$ui-primary-text-color-light;
         text-align: center;
 
         // Round the header corners

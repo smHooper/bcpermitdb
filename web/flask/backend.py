@@ -1355,6 +1355,47 @@ def save_attachment_to_file(
     return token, file_path
 
 
+@app.route('/flask/db/select/occupancy', methods=['POST'])
+def get_nightly_occupancy():
+    data = request.get_json()
+    start = data.get('startDate')
+    end = data.get('endDate')
+    units = data.get('units')
+    use_excluded = data.get('useExcluded', False)
+
+    result = g.session.execute(bcquery.nightly_occupancy(
+        start,
+        end,
+        units,
+        use_excluded
+    ))
+    response_data = bcquery.select_result_to_dict(result)
+    
+    return query_response(
+        response_data, 
+        query_time=data.get('query_time')
+    )
+
+@app.route('/flask/db/select/parties_per_night', methods=['POST'])
+def get_nightly_party_size():
+    data = request.get_json()
+    start = data.get('startDate')
+    end = data.get('endDate')
+    units = data.get('units')
+    use_excluded = data.get('useExcluded', False)
+
+    result = g.session.execute(bcquery.nightly_party_sizes(
+        start,
+        end,
+        units,
+        use_excluded
+    ))
+    response_data = bcquery.select_result_to_dict(result)
+    
+    return query_response(
+        response_data, 
+        query_time=data.get('query_time')
+    )
 
 #---------------- DB I/O ---------------------#
 

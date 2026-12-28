@@ -1,7 +1,10 @@
 // Pure helper functions: no DOM access and no app state
 
 /* Format a date as 'YYYY-MM-DD' (date), 'H:MM' (time) or both (datetime) */
-export function getFormattedTimestamp(date = new Date(), { format = 'date' } = {}) {
+export function getFormattedTimestamp(
+        date = new Date(), 
+        {format = 'date'} = {}
+    ) {
     const pad = n => ('0' + n).slice(-2); // 0-pad to two digits
     const dateString = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
     const timeString = `${date.getHours()}:${pad(date.getMinutes())}`;
@@ -9,6 +12,15 @@ export function getFormattedTimestamp(date = new Date(), { format = 'date' } = {
     if (format === 'date') return dateString;
     if (format === 'time') return timeString;
     return `${dateString} ${timeString}`; // 'datetime' and anything unrecognized
+}
+
+
+export function shiftDate(isoDate, days, {returnDateObject = false} = {}) {
+	// 'T00:00:00' parses as local time, avoiding UTC off-by-one errors
+	const date = new Date(`${isoDate}T00:00:00`);
+	date.setDate(date.getDate() + days);
+    
+    return getFormattedTimestamp(date);
 }
 
 
@@ -75,26 +87,64 @@ export function parseURLQueryString(queryString = window.location.search) {
 }
 
 
-/*
-Sort an array of objects by a field. Nulls always sink to the bottom. Sorts in place
-and returns the same array
-*/
-export function sortDataArray(data, sortField, { ascending = true } = {}) {
+/**
+ * Convert integer strings to numbers so that '10' sorts after '9'.
+ *
+ * @param {*} value - A non-null field value.
+ * @returns {*} A number for integer strings, otherwise the original value.
+ */
+function toComparable(value) {
+    return /^\d+$/.test(value.toString()) ? parseInt(value, 10) : value;
+}
+
+
+/**
+ * Compare two field values. Nulls sink regardless of sort direction.
+ *
+ * @param {*} valA - First value.
+ * @param {*} valB - Second value.
+ * @param {boolean} ascending - Sort direction.
+ * @returns {number} Negative, zero or positive, as Array.sort expects.
+ */
+function compareValues(valA, valB, ascending) {
+    // == null matches both null and undefined
+    const aIsNull = valA == null;
+    const bIsNull = valB == null;
+    if (aIsNull || bIsNull) return aIsNull - bIsNull;
+
+    const a = toComparable(valA);
+    const b = toComparable(valB);
+    return ((a > b) - (b > a)) * (ascending ? 1 : -1);
+}
+
+
+/**
+ * Sort an array of objects by one or more fields. Later fields break ties in
+ * earlier ones. Nulls always sink. Sorts in place.
+ *
+ * @param {Object[]} data - The array to sort.
+ * @param {string|Object|Array<string|Object>} sortFields - A field name, a
+ *     {field, ascending} object, or an array of either, in priority order.
+ * @param {Object} [options] - Sort options.
+ * @param {boolean} [options.ascending=true] - Default direction for fields
+ *     that don't set their own.
+ * @returns {Object[]} The same array, sorted.
+ */
+export function sortDataArray(data, sortFields, { ascending = true } = {}) {
+    // Normalize every accepted input shape to [{field, ascending}, ...]
+    const specs = [sortFields].flat().map((spec) =>
+        typeof spec === 'string'
+            ? { field: spec, ascending }
+            : { ascending, ...spec }
+    );
+
     return data.sort((a, b) => {
-        const valA = a[sortField];
-        const valB = b[sortField];
-
-        // Nulls go last regardless of sort direction
-        const aIsNull = valA === null || valA === undefined;
-        const bIsNull = valB === null || valB === undefined;
-        if (aIsNull && bIsNull) return 0;
-        if (aIsNull) return 1;
-        if (bIsNull) return -1;
-
-        // Compare integer strings as numbers ('10' > '9')
-        const comparandA = valA.toString().match(/^\d+$/) ? parseInt(valA) : valA;
-        const comparandB = valB.toString().match(/^\d+$/) ? parseInt(valB) : valB;
-        return ((comparandA > comparandB) - (comparandB > comparandA)) * (ascending ? 1 : -1);
+        // The first field that differs decides the order
+        for (const { field, ascending: isAsc } of specs) {
+            const result = compareValues(a[field], b[field], isAsc);
+            if (result !== 0) return result;
+        }
+        return 0;
     });
 }
 

@@ -1,49 +1,55 @@
 @charset "UTF-8";
 @font-face {
   font-family: "Alfa Slab";
-  src: url("../../assets/fonts/AlfaSlabOne-Regular.woff2") format("woff2");
+  src: url("../assets/fonts/AlfaSlabOne-Regular.woff2") format("woff2");
 }
 @font-face {
   font-family: "Crimson Pro";
-  src: url("../../assets/fonts/CrimsonPro-VariableFont_wght.woff2") format("woff2") tech("variations");
+  src: url("../assets/fonts/CrimsonPro-VariableFont_wght.woff2") format("woff2") tech("variations");
 }
 @font-face {
   font-family: "Josefin Sans";
-  src: url("../../assets/fonts/JosefinSans-VariableFont_wght.woff2") format("woff2") tech("variations");
+  src: url("../assets/fonts/JosefinSans-VariableFont_wght.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
 }
 @font-face {
   font-family: "League Gothic";
-  src: url("../../assets/fonts/LeagueGothic-Regular-VariableFont_wdth.woff2") format("woff2") tech("variations");
+  src: url("../assets/fonts/LeagueGothic-Regular-VariableFont_wdth.woff2") format("woff2") tech("variations");
 }
 @font-face {
   font-family: "League Spartan";
-  src: url("../../assets/fonts/LeagueSpartan-VariableFont_wdth.woff2") format("woff2") tech("variations");
+  src: url("../assets/fonts/LeagueSpartan-VariableFont_wdth.woff2") format("woff2") tech("variations");
 }
 @font-face {
   font-family: "Libre Caslon";
-  src: url("../../assets/fonts/LibreCaslonText-Regular.woff2") format("woff2");
+  src: url("../assets/fonts/LibreCaslonText-Regular.woff2") format("woff2");
 }
 @font-face {
   font-family: "Libre Caslon";
-  src: url("../../assets/fonts/LibreCaslonText-Bold.woff2") format("woff2");
+  src: url("../assets/fonts/LibreCaslonText-Bold.woff2") format("woff2");
   font-weight: bold;
 }
 @font-face {
   font-family: "Libre Caslon";
-  src: url("../../assets/fonts/LibreCaslonText-Italic.woff2") format("woff2");
+  src: url("../assets/fonts/LibreCaslonText-Italic.woff2") format("woff2");
   font-style: italic;
 }
 @font-face {
   font-family: "Oswald";
-  src: url("../../assets/fonts/Oswald-VariableFont_wght.woff2") format("woff2") tech("variations");
+  src: url("../assets/fonts/Oswald-VariableFont_wght.woff2") format("woff2") tech("variations");
 }
 @font-face {
   font-family: "Source Serif 4";
-  src: url("../../assets/fonts/SourceSerif4-VariableFont_wght.woff2") format("woff2") tech("variations");
+  src: url("../assets/fonts/SourceSerif4-VariableFont_wght.woff2") format("woff2") tech("variations");
 }
 @font-face {
   font-family: "Source Sans 3";
-  src: url("../../assets/fonts/SourceSans3-VariableFont_wght.woff2") format("woff2") tech("variations");
+  src: url("../assets/fonts/SourceSans3-VariableFont_wght.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
 }
 html,
 body {
@@ -169,11 +175,14 @@ input[type=number] {
   right: 0;
   height: 60px;
   background-color: #062b17;
-  color: white;
+  color: #fff3b0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   z-index: 1000;
+}
+.bcpermits-header-menu.shadow {
+  box-shadow: rgba(0, 0, 0, 0.2666666667) 3px 3px 16px 3px;
 }
 
 .header-menu-item-group {
@@ -196,7 +205,7 @@ input[type=number] {
 }
 
 .page-title {
-  color: hsl(0, 0%, 80%);
+  color: #fff3b0;
   margin-bottom: 0;
   font-family: "Josefin Sans", sans-serif;
 }
@@ -223,7 +232,7 @@ input[type=number] {
   line-height: 60px;
   transition: 0.3s opacity;
   opacity: 0.6;
-  color: white;
+  color: #fff3b0;
   cursor: pointer;
 }
 #show-user-options-button:focus > * {
@@ -233,7 +242,8 @@ input[type=number] {
 .user-account-dropdown {
   position: absolute;
   z-index: 100;
-  background-color: white;
+  background-color: #fff3b0;
+  color: #540b0e;
   width: 200px;
   height: 0;
   transition: 0.3s height;
@@ -264,12 +274,11 @@ main.bcpermits-main {
   top: 0;
   height: 100vh;
   width: 100vw;
-  background-image: url(../assets/imgs/bcpermits_dashboard_background.jpg);
   background-repeat: no-repeat;
   background-attachment: fixed;
   background-position: center;
   background-size: cover;
-  background: #cccccc;
+  background: #061e11;
 }
 
 .main-container-with-sidebar {
@@ -315,7 +324,7 @@ nav.sidebar .nav-item {
 nav.sidebar .nav-item a {
   display: block;
   white-space: nowrap;
-  color: white;
+  color: #fff3b0;
   transition: 0.3s all;
   width: 100%;
   font-weight: normal;
@@ -367,7 +376,7 @@ nav.sidebar .nav-item a:hover > img {
   background-image: url(../assets/imgs/sidebar_bg.jpg);
   background-size: cover;
   background-position: center;
-  opacity: 0.15;
+  opacity: 0.1;
 }
 
 .sidebar-nav-group {
@@ -414,7 +423,7 @@ nav.sidebar .nav-item a:hover > img {
   height: 7px;
   width: 7px;
   border-radius: 2px;
-  background-color: white;
+  background-color: #fff3b0;
   opacity: 1;
   transition: 0.2s ease-in-out all;
 }
@@ -1495,8 +1504,8 @@ input.fuzzy-search-bar:not(:placeholder-shown) {
   padding: 4px;
 }
 .bcpermits-data-table th {
-  background-color: #0a4664;
-  color: white;
+  background-color: #062b17;
+  color: #fff3b0;
   text-align: center;
 }
 .bcpermits-data-table th:first-of-type {

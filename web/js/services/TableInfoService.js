@@ -10,6 +10,7 @@ export class TableInfoService {
     }
 
     async load() {
+        return true;
         const response = await this.api.queryDB({ tables: ['table_info_matview'] });
 
         // Each row describes one column of one table

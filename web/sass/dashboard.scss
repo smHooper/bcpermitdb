@@ -1,6 +1,7 @@
 @use 'variables' as v;
 @use 'base';
 @use 'bcpermits';
+@use 'sass:color';
 // ==========================================================
 // Variables
 // ==========================================================
@@ -30,7 +31,7 @@ $status-colors: (
 
 .main-content-wrapper {
     padding: 10px 0 0 0;
-}
+}   
 
 .row {
     &.short-row {
@@ -47,7 +48,7 @@ $status-colors: (
 .main-dashboard-container {
     display: grid;
     grid-template-columns: auto;
-    grid-auto-rows: 220px;
+    grid-auto-rows: 400px;
     flex-wrap: wrap;
     height: 100%;
     overflow-y: auto;
@@ -60,7 +61,7 @@ $status-colors: (
 }
 
 .card-container {
-    grid-row: span 2;
+    grid-row: span 1;
     padding-right: 8px;
     padding-left: 8px;
     display: flex;
@@ -73,7 +74,8 @@ $status-colors: (
     }
 
     &.double-height-card {
-        grid-row: span 4;
+        grid-row-start: span 2 !important;
+        grid-row-end: auto;
     }
 
     // all cards span one column in small-screen mode
@@ -90,10 +92,6 @@ $status-colors: (
 .card-container:first-of-type {
     grid-row-start: 1;
     grid-column-start: 1;
-}
-
-.card-container:not(.half-height-card):first-of-type {
-    grid-row: span 2;
 }
 
 // also set explicitly for small screens
@@ -131,16 +129,18 @@ $status-colors: (
 // ==========================================================
 // Cards
 // ==========================================================
-
+$dashboard-header-color: rgba(v.$ui-primary-text-color-light, 0.7);
 .card.dashboard-card {
     border-radius: 15px;
     padding: 20px;
-    box-shadow: 1px 4px 8px rgb(0 0 0 / 20%);
-    background-color: rgba(255, 255, 255, 0.5);
+    //box-shadow: 1px 4px 8px rgb(0 0 0 / 20%);
+    background-color: transparent;// rgba(255, 255, 255, 0.5);
+    border: none;
     height: 100%;
     width: 100%;
     flex-direction: column;
     display: flex;
+    color: v.$ui-primary-text-color-light;
 }
 
 .dashboard-card {
@@ -149,16 +149,25 @@ $status-colors: (
         max-height: calc(50% - 7.5px);
         flex: 0 1 calc(50% - 7.5px);
     }
-
+    
     .dashboard-card-header {
+
+        .icon-button {
+            color: $dashboard-header-color;
+        }
+    }
+
+    .dashboard-card-title {
         border: none;
         background-color: transparent;
-        width: 100%;
         text-align: center;
         height: 1.75rem;
         padding: 0;
         align-items: center;
-        color: $ui-primary-text-color-dark-muted;
+        color: $dashboard-header-color;
+    }
+    .dashboard-header-date {
+        padding-left: 1rem;
     }
 }
 
@@ -191,8 +200,9 @@ $status-colors: (
 
 .bcpermits-dashboard-table {
     min-width: 300px;
-    font-size: 20px;
+    font-size: 1rem;
     max-height: 100%;
+    color: v.$ui-primary-text-color-light;
 
     // remove borders and set cell padding on the table and its cells
     &,
@@ -215,12 +225,12 @@ $status-colors: (
 
     // sticky header row
     th {
-        color: v.$ui-primary-text-color-dark;
+        color: v.$ui-primary-text-color-light;
         font-weight: bold;
         position: sticky;
         top: 0;
         text-align: center;
-        background-color: $table-header-bg;
+        background-color: v.$bg-dark;
 
         // sticky th doesn't keep its bottom border when scrolled, so fake it
         &:after {
@@ -229,7 +239,7 @@ $status-colors: (
             left: 0;
             bottom: 0;
             width: 100%;
-            border-bottom: 2px solid v.$ui-primary-text-color-dark;
+            border-bottom: 2px solid v.$ui-primary-text-color-light;
         }
     }
 
@@ -237,7 +247,20 @@ $status-colors: (
         overflow-y: auto;
 
         tr {
-            height: 55px;
+            height: 30px;
+        }
+
+        td.data-cell {
+            background-color: rgba(v.$ui-primary-text-color-light, 0.05);
+            padding: 1px;
+        }
+    }
+
+    &.availability-table {
+        &,
+        th,
+        td {
+            text-align: center;
         }
     }
 }
@@ -252,35 +275,167 @@ $status-colors: (
     }
 }
 
-// Season / mountain stats card uses smaller, tighter tables
-#season-mountain-stats-card {
-    .bcpermits-dashboard-table {
-        font-size: 16px;
+// ---------- occupancy table ----------
 
-        tr {
-            height: 35px;
+
+
+
+// ==========================================================
+// Occupancy Map
+// ==========================================================
+
+#occupancy-map {
+    z-index: 0;
+}
+svg.unit-map { width: 100%; height: auto; max-height: 80vh; }
+
+$unit-fill: color.scale(v.$bg-dark, $lightness: -20%);
+$empty-unit-fill-color: #03150b; 
+$unit-outline-color: color.scale(v.$bg-dark, $lightness: 3%);
+
+
+// $unit-fill-25-color: color.mix(
+//     v.$ui-primary-highlight-color,
+//     v.$ui-secondary-highlight-color,
+//     $weight: 25%,
+//     $method: hsl
+// );
+// $unit-fill-50-color: color.mix(
+//     v.$ui-primary-highlight-color,
+//     v.$ui-secondary-highlight-color,
+//     $weight: 50%,
+//     $method: hsl
+// );
+// $unit-fill-75-color: color.mix(
+//     v.$ui-primary-highlight-color,
+//     v.$ui-secondary-highlight-color,
+//     $weight: 75%,
+//     $method: hsl
+// );
+$unit-fill-steps: 25, 50, 75;
+$selected-stroke-width: 1.5;
+.unit { 
+    fill: $empty-unit-fill-color;
+    stroke: $unit-outline-color; 
+    stroke-width: 1; 
+    vector-effect: non-scaling-stroke;
+    cursor: pointer; 
+    transition: fill 0.1s; 
+    // for legend
+    background-color: $empty-unit-fill-color;
+    border: 1px solid $unit-outline-color; 
+
+    &:focus {
+        outline: none !important;
+    }
+
+    &:hover   { 
+        fill: color.scale($unit-fill, $lightness: 3%)
+    }
+
+    &:focus-visible { 
+        stroke-width: $selected-stroke-width; 
+    }
+    &.selected { 
+        stroke-width: $selected-stroke-width; 
+    }
+    // Fill classes: .full-25 (< 25%), .full-50 (25-50%), .full-75 (51-75%)
+    @each $step in $unit-fill-steps {
+        &.full-#{$step} {
+            // A higher step weights the mix toward the primary color
+            $fill-color: color.mix(v.$ui-primary-highlight-color,
+                v.$ui-secondary-highlight-color,
+                $weight: $step * 1%, // Convert unitless step to a percentage
+                $method: hsl
+            );
+
+            fill: $fill-color;
+            stroke: $fill-color;
+            // for legend
+            background-color: $fill-color; 
         }
     }
+    &.full-100 { // > 75%
+        fill: v.$ui-primary-highlight-color;
+        stroke: v.$ui-primary-highlight-color;
+        // for legend
+        background-color: v.$ui-primary-highlight-color;
+    }
+    // give any of the fill classes a different stroke on hover
+    &[class*="full-"] {
+        stroke: v.$ui-primary-text-color-dark;
+        
+        &:not(.selected) {
+            stroke-width: 0.1;
+        
+            &:hover {
+                stroke-width: $selected-stroke-width;
+            }
+        }
+    }
+}
 
-    // center every column except the first
-    .mountain-stats-table td:not(:first-of-type),
-    .bc-stats-table td {
+.map-panel {
+    position: absolute;
+    right: 0;
+    z-index: 2;
+
+    .map-panel-header {    
+        width: 100%;
         text-align: center;
-    }
+        color: $dashboard-header-color;
 
-    .dashboard-card-body>* {
-        max-width: 350px;
+        h5, h6 {
+            width: 100%;
+        }
+    } 
+}
+
+.occpancy-map-legend {
+    top: 45%;
+
+    .map-legend-list {
+        list-style: none;
+
+        .map-legend-item {
+            display: flex;
+            margin-bottom: 0.4rem;
+        }
+
+        .map-legend-patch {
+            width: 2rem;
+            margin-right: 1rem;
+            cursor: unset;
+        }
     }
 }
 
-// ---------- mountain stats table ----------
-.total-registered-climbers-count {
-    font-weight: 600;
+.selected-unit-parties-panel {
+    top: 72%;
+    width: 12rem;
+    position: absolute;
+    border-radius: 1.2rem;
+    border: 1px solid $unit-outline-color;
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    background-color: rgba(v.$ui-primary-text-color-light, 0.05);
+    padding: 1rem;
+
+    &.show {
+        opacity: 1;
+    }
+
+    .unit-party-list {
+        margin: 0;
+        padding: 0;
+    }
+    .selected-party-list-item {
+        list-style: none;
+    }
 }
 
-.cancelled-row td {
-    color: #888;
-    font-style: italic;
+.sidebar-nav-group .nav-item.selected > a::after {
+    border-right: 15px solid #061e11;
 }
 
 // ==========================================================
@@ -561,27 +716,3 @@ $status-colors: (
     }
 }
 
-// ==========================================================
-// Map
-// ==========================================================
-
-.map-container {
-    height: 370px;
-}
-
-#bc-groups-map-card {
-
-    // cluster count label
-    .marker-cluster div {
-        background-color: rgba(v.$ui-primary-highlight-color, 0.6); // same as #fb850099
-        color: white;
-        font-weight: bold;
-        border-radius: 15px;
-        font: 16px "Lato", sans-serif;
-    }
-
-    // cluster halo
-    .marker-cluster {
-        background-color: rgba(v.$ui-primary-highlight-color, 0.6);
-    }
-}

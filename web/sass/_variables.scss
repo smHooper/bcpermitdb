@@ -63,49 +63,59 @@ $shadow-tab-panel: 0 5px 8px 2px rgb(0 0 0 / 30%);
 // fonts
 @font-face {
     font-family: "Alfa Slab";
-    src: url("../../assets/fonts/AlfaSlabOne-Regular.woff2") format("woff2"); 
+    src: url("../assets/fonts/AlfaSlabOne-Regular.woff2") format("woff2"); 
 }
 @font-face {
     font-family: "Crimson Pro";
-    src: url("../../assets/fonts/CrimsonPro-VariableFont_wght.woff2") format("woff2") tech("variations");
+    src: url("../assets/fonts/CrimsonPro-VariableFont_wght.woff2") format("woff2") tech("variations");
 }
 @font-face {
     font-family: "Josefin Sans";
-    src: url("../../assets/fonts/JosefinSans-VariableFont_wght.woff2") format("woff2") tech("variations");
+    src: url("../assets/fonts/JosefinSans-VariableFont_wght.woff2") 
+        format("woff2");
+    // Declare the full weight range so bold text isn't faked
+    font-weight: 100 700;
+    font-style: normal;
+    // Show fallback text while the font loads
+    font-display: swap;
 }
 @font-face {
     font-family: "League Gothic";
-    src: url("../../assets/fonts/LeagueGothic-Regular-VariableFont_wdth.woff2") format("woff2") tech("variations");
+    src: url("../assets/fonts/LeagueGothic-Regular-VariableFont_wdth.woff2") format("woff2") tech("variations");
 }
 @font-face {
     font-family: "League Spartan";
-    src: url("../../assets/fonts/LeagueSpartan-VariableFont_wdth.woff2") format("woff2") tech("variations");
+    src: url("../assets/fonts/LeagueSpartan-VariableFont_wdth.woff2") format("woff2") tech("variations");
 }
 @font-face {
     font-family: "Libre Caslon";
-    src: url("../../assets/fonts/LibreCaslonText-Regular.woff2") format("woff2");
+    src: url("../assets/fonts/LibreCaslonText-Regular.woff2") format("woff2");
 }
 @font-face {
     font-family: "Libre Caslon";
-    src: url("../../assets/fonts/LibreCaslonText-Bold.woff2") format("woff2");
+    src: url("../assets/fonts/LibreCaslonText-Bold.woff2") format("woff2");
     font-weight: bold;
 }
 @font-face {
     font-family: "Libre Caslon";
-    src: url("../../assets/fonts/LibreCaslonText-Italic.woff2") format("woff2");
+    src: url("../assets/fonts/LibreCaslonText-Italic.woff2") format("woff2");
     font-style: italic;
 }
 @font-face {
     font-family: "Oswald";
-    src: url("../../assets/fonts/Oswald-VariableFont_wght.woff2") format("woff2") tech("variations");
+    src: url("../assets/fonts/Oswald-VariableFont_wght.woff2") format("woff2") tech("variations");
 }
 @font-face {
     font-family: "Source Serif 4";
-    src: url("../../assets/fonts/SourceSerif4-VariableFont_wght.woff2") format("woff2") tech("variations");
+    src: url("../assets/fonts/SourceSerif4-VariableFont_wght.woff2") format("woff2") tech("variations");
 }
 @font-face {
     font-family: "Source Sans 3";
-    src: url("../../assets/fonts/SourceSans3-VariableFont_wght.woff2") format("woff2") tech("variations");
+    src: url("../assets/fonts/SourceSans3-VariableFont_wght.woff2") 
+        format("woff2");
+    font-weight: 100 700;
+    font-style: normal;
+    font-display: swap;
 }
 
 $font-family-sans: 'Source Sans 3', sans-serif;

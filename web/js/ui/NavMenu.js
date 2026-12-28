@@ -5,12 +5,13 @@ Renders the header and sidebar navigation and wires up their own behavior
 export class NavMenu {
     constructor({ onLogout = () => { } } = {}) {
         this.onLogout = onLogout; // called when the log-out button is clicked
+		this.imgDir = '/assets/imgs'
     }
 
     render() {
         // Header bar
         $('body').prepend(`
-			<nav class="bcpermits-header-menu">
+			<nav class="bcpermits-header-menu shadow">
 				<div class="header-menu-item-group">
 					<button class="icon-button sidebar-collapse-button" title="Toggle sidebar menu">
 						<div class="sidebar-collapse-button-line"></div>
@@ -18,13 +19,13 @@ export class NavMenu {
 						<div class="sidebar-collapse-button-line"></div>
 					</button>
 					<a class="home-button" role="button" href="dashboard.html">
-						<img src="imgs/bcpermits_icon_50px.svg" alt="home icon">
+						<img src="${this.imgDir}/bcpermits_icon_50px.svg" alt="home icon">
 					</a>
 					<h4 class="page-title">DENA Backcountry Permit Portal</h4>
 				</div>
 				<div class="header-menu-item-group" id="username-container">
 					<button id="show-user-options-button" class="generic-button icon-button" title="User account">
-						<img id="username-icon" src="imgs/account_icon_50px.svg" alt="account icon">
+						<img id="username-icon" src="${this.imgDir}/account_icon_50px.svg" alt="account icon">
 						<label id="username"></label>
 					</button>
 					<div class="user-account-dropdown" role="">
@@ -44,58 +45,76 @@ export class NavMenu {
 					<ul class="sidebar-nav-group">
 
 						<li class="nav-item selected">
-							<a href="dashboard.html">
-								<img class="sidebar-nav-item-icon" src="imgs/home_icon_50px.svg">
-								<span class="sidebar-nav-item-label">home</span>
+							<a href="dashboard.html" class="text-decoration-none">
+								<img class="sidebar-nav-item-icon" src="${this.imgDir}/home_icon_50px.svg">
+								<span class="sidebar-nav-item-label">
+								home
+								</span>
 							</a>
 						</li>
 
 						<li class="nav-item">
-							<a href="climbers.html">
-								<img class="sidebar-nav-item-icon" src="imgs/climber_icon_50px.svg">
-								<span class="sidebar-nav-item-label">climbers</span>
+							<a href="climbers.html" class="text-decoration-none">
+								<img class="sidebar-nav-item-icon" src="${this.imgDir}/groups_icon_50px.svg">
+								<span class="sidebar-nav-item-label">
+								permits
+								</span>
 							</a>
 						</li>
 
 						<li class="nav-item">
-							<a href="expeditions.html">
-								<img class="sidebar-nav-item-icon" src="imgs/groups_icon_50px.svg">
-								<span class="sidebar-nav-item-label">expeditions</span>
+							<a href="expeditions.html" class="text-decoration-none">
+								<img class="sidebar-nav-item-icon" src="${this.imgDir}/climber_icon_50px.svg">
+								<span class="sidebar-nav-item-label">
+								hikers
+								</span>
 							</a>
 						</li>
 
 						<li class="nav-item">
-							<a href="backcountry.html">
-								<img class="sidebar-nav-item-icon" src="imgs/bcpermits_icon_50px.svg">
-								<span class="sidebar-nav-item-label">backcountry</span>
+							<a href="backcountry.html" class="text-decoration-none">
+								<img class="sidebar-nav-item-icon" src="${this.imgDir}/bcpermits_icon_50px.svg">
+								<span class="sidebar-nav-item-label">
+								manage BRFCs
+								</span>
 							</a>
 						</li>
 
 						<li class="nav-item">
-							<a href="query.html">
-								<img class="sidebar-nav-item-icon" src="imgs/query_icon_50px.svg">
-								<span class="sidebar-nav-item-label">query data</span>
+							<a href="briefings.html" class="text-decoration-none">
+								<img class="sidebar-nav-item-icon" src="${this.imgDir}/calendar_icon_50px.svg">
+								<span class="sidebar-nav-item-label">
+								local file
+								</span>
 							</a>
 						</li>
 
 						<li class="nav-item">
-							<a href="briefings.html">
-								<img class="sidebar-nav-item-icon" src="imgs/calendar_icon_50px.svg">
-								<span class="sidebar-nav-item-label">briefing calendar</span>
+							<a href="query.html" class="text-decoration-none">
+								<img class="sidebar-nav-item-icon" src="${this.imgDir}/query_icon_50px.svg">
+								<span class="sidebar-nav-item-label">
+								query
+								</span>
+							</a>
+						</li>
+
+
+
+						<li class="nav-item admin-only-nav-item hidden">
+							<a href="users.html" class="text-decoration-none">
+								<img class="sidebar-nav-item-icon" src="${this.imgDir}/user_icon_50px.svg">
+								<span class="sidebar-nav-item-label">
+								manage users
+								</span>
 							</a>
 						</li>
 
 						<li class="nav-item admin-only-nav-item hidden">
-							<a href="users.html">
-								<img class="sidebar-nav-item-icon" src="imgs/user_icon_50px.svg">
-								<span class="sidebar-nav-item-label">manage users</span>
-							</a>
-						</li>
-
-						<li class="nav-item admin-only-nav-item hidden">
-							<a href="config.html">
-								<img class="sidebar-nav-item-icon" src="imgs/settings_icon_50px.svg">
-								<span class="sidebar-nav-item-label">configure app</span>
+							<a href="config.html" class="text-decoration-none">
+								<img class="sidebar-nav-item-icon" src="${this.imgDir}/settings_icon_50px.svg">
+								<span class="sidebar-nav-item-label">
+								app settings
+								</span>
 							</a>
 						</li>
 
