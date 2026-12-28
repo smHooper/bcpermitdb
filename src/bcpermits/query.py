@@ -5,7 +5,7 @@ from pandas import DataFrame
 import operator
 from sqlalchemy import (
     BOOLEAN, ColumnElement, Date, Select,
-    and_, asc, cast, desc, func, literal_column, or_, select, true
+    and_, asc, cast, desc, func, literal_column, not_, or_, select, true
 )
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import TIMESTAMP
@@ -467,15 +467,15 @@ def _validate_dates(
 
 
 def _night_series(
-        start: date, 
-        end: date
+        start: date | str, 
+        end: date | str
     ) -> tuple[TableValuedAlias, TableValuedColumn]:
     """
-    One row per night from `start` through `end` inclusive. Returns the
+    One row per night from `start` to `end` inclusive. Returns the
     aliased series (to join) and a DATE expression for each night.
     """
 
-    _validate_dates(start, end, check_range=True)
+    start, end = _validate_dates(start, end, check_range=True)
     
     series = func.generate_series(
         # Plain timestamps (not timestamptz) avoid time-zone surprises
@@ -503,6 +503,7 @@ class PermitQuery:
     FIELDS = {
         'permit_number': (Permit.permit_number, None),
         'is_admin': (Permit.is_admin, None),
+        'exclude': (Permit.exclude_from_quota, None),
         'is_bikepacking': (Permit.is_bikepacking, None),
         'is_packrafting': (Permit.is_packrafting, None),
         'is_mountaineering': (Permit.is_mountaineering, None),
@@ -959,9 +960,10 @@ def get_sql(stmt: Select, session: Session) -> str:
 
 
 def nightly_occupancy(
-          start: date, 
-          end: date, 
-          unit_numbers: list[int] = None
+          start: date | str, 
+          end: date | str, 
+          unit_numbers: list[int] = None,
+          use_excluded_permits: bool = False
     ) -> Select:
 
     series, night = _night_series(start, end)
@@ -971,7 +973,7 @@ def nightly_occupancy(
             BackcountryUnit.unit_number.label('unit_number'),
             BackcountryUnit.unit_name.label('unit_name'),
             BackcountryUnit.quota,
-            func.count(Itinerary.id).label('people'),
+            func.count(Itinerary.id).label('occupancy'),
             func.count(PartyMember.permit_number.distinct()).label('parties'),
         )
         .select_from(BackcountryUnit)
@@ -998,18 +1000,26 @@ def nightly_occupancy(
         )
         .order_by(night, BackcountryUnit.unit_number)
     )
+    
     if unit_numbers:
         # Narrow before the cross join so fewer rows are generated
         stmt = stmt.where(BackcountryUnit.unit_number.in_(unit_numbers))
+
+    if not use_excluded_permits:
+        stmt.join(
+            Permit,
+            PartyMember.permit_number == Permit.permit_number
+        ).where(not_(Permit.exclude_from_quota))
     
     return stmt
 
 
 def nightly_party_sizes(
-        start: date,
-        end: date,
+        start: date | str,
+        end: date | str,
         unit_numbers: list[int] | None = None,
-) -> Select:
+        use_excluded_permits: bool = False
+    ) -> Select:
     """Count each party's members per unit per night.
 
     Args:
@@ -1023,6 +1033,8 @@ def nightly_party_sizes(
     q = PermitQuery().on_nights(start, end)
     if unit_numbers:
         q = q.in_units(unit_numbers)
+    if not use_excluded_permits:
+        q = q.where(exclude=False)
 
     q = q.select(
         Itinerary.backcountry_unit_number.label('unit_number'),
@@ -1038,10 +1050,11 @@ def nightly_party_sizes(
 
 
 def occupancy_with_parties(
-        start: date,
-        end: date,
+        start: date | str,
+        end: date | str,
         unit_numbers: list[int] | None = None,
-) -> Select:
+        use_excluded_permits: bool = False
+    ) -> Select:
     """Join nightly unit occupancy to the parties making it up.
 
     Args:
@@ -1054,7 +1067,7 @@ def occupancy_with_parties(
     """
     # Ordering is applied to the outer query instead
     occupancy = (
-        nightly_occupancy(start, end, unit_numbers)
+        nightly_occupancy(start, end, unit_numbers, use_excluded_permits)
         .order_by(None)
         .subquery('occupancy')
     )
@@ -1079,3 +1092,11 @@ def occupancy_with_parties(
             parties.c.permit_number,
         )
     )
+
+# def trip_leader(
+#         stmt: Select | None = None
+#     ) -> Select:
+
+#     return (stmt or PermitQuery().stmt).join(
+#         PermitQuery().where(['is_trip_leader']).select_backcountry_user_name()
+#     )
