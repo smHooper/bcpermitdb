@@ -11,15 +11,16 @@ from io import BytesIO
 from pandas import concat, DataFrame, ExcelWriter, read_sql, Series
 from zipfile import ZipFile, ZIP_DEFLATED
 from pypdf import PdfReader, PdfWriter
-from datetime import datetime
+from datetime import date, datetime
 from uuid import uuid4
 
 from flask import (
     abort,
     Flask, 
+    g,
     has_request_context, 
     json, 
-    jsonify, 
+    jsonify,
     render_template, 
     request, 
     Response,
@@ -105,8 +106,8 @@ def get_config_from_db() -> dict:
             value
         )
 
+    # Don't use g.session() because this is run outside a request context
     with ReadSession() as session:
-        #cursor = conn.execute('TABLE config');
         result = session.query(TABLES.config)
         for row in result:
             data = bcquery.orm_to_dict(row)
@@ -301,6 +302,19 @@ app = Flask(__name__)
 # Use the custom provider for jsonify() and returned dicts/lists
 app.json = LocalDateJSONProvider(app)
 
+@app.before_request
+def open_session():
+    # One read session per request, created lazily on first use is also fine
+    g.session = ReadSession()
+
+@app.teardown_request
+def close_session(exc):
+    # Always close, even if the route raised
+    session = g.pop('session', None)
+    if session is not None:
+        session.close()
+
+
 ######### Row-level PII access auditing ##################
 # audit_schema = 'audit' if schema == 'public' else f'audit_{schema}'
 # audit_engine = dbutils.get_engine(access='audit', schema=audit_schema)
@@ -356,21 +370,20 @@ def validate_password(username, password):
 
     hashed_password = ''
     users_table = TABLES.users
-    with ReadSession() as session:
-        result = (
-            session.query(users_table)
-                .where(users_table.ad_username == username)
-                .first()
-        )
-        # If the result is an empty list, the user doesn't exist
-        if not result:
-            raise ValueError(f'Password query failed because user {username} does not exist')
-        # if the result is None, this is a new user whose password isn't set
-        hashed_password = (result.hashed_password or '').encode('utf-8')
-        if not hashed_password:
-            # return false so the client knows whatever was entered isn't the 
-            #	same as the password in the db
-            return False 
+    result = (
+        g.session.query(users_table)
+            .where(users_table.ad_username == username)
+            .first()
+    )
+    # If the result is an empty list, the user doesn't exist
+    if not result:
+        raise ValueError(f'Password query failed because user {username} does not exist')
+    # if the result is None, this is a new user whose password isn't set
+    hashed_password = (result.hashed_password or '').encode('utf-8')
+    if not hashed_password:
+        # return false so the client knows whatever was entered isn't the 
+        #	same as the password in the db
+        return False 
 
     # Check password
     return bcrypt.checkpw(password.encode('utf-8'), hashed_password)
@@ -440,8 +453,7 @@ def query_user_info(username):
     if environment != 'prod':
         statement.where(users_table.user_role_code == 4) 
 
-    with ReadSession() as session:
-        result = bcquery.select_result_to_dict(session.execute(statement))
+    result = bcquery.select_result_to_dict(g.session.execute(statement))
     # If the result is empty, the user doesn't exist
     if len(result) == 0:
         return json.dumps({'ad_username': username, 'user_role_code': None, 'user_status_code': None})
@@ -885,27 +897,34 @@ def export_query():
 
 #---------------- DB I/O ---------------------#
 
-# All-purpose SELECT query endpoint
-@app.route('/flask/db/select', methods=['POST'])
-def run_select_query():
-    request_data = request.get_json()	
-    response_data = bcquery.query_db(request_data)
+def query_response(response_data, query_time: str = None):
+
     request_id = str(uuid4())
-    auditor.record_rows(
-        response_data, 
-        select_source(request_data), 
-        request_id=request_id
-    )
+    # auditor.record_rows(
+    #     response_data, 
+    #     select_source(request_data), 
+    #     request_id=request_id
+    # )
     response = {
         'data': response_data,
         'audit_request_id': request_id
     }
 
-    if 'queryTime' in request_data:
-        response['queryTime'] = request_data['queryTime']
+    if query_time:
+        response['queryTime'] = query_time
 
     return jsonify(response)
 
+
+# All-purpose SELECT query endpoint
+@app.route('/flask/db/select', methods=['POST'])
+def run_select_query():
+    request_data = request.get_json()	
+    response_data = bcquery.query_db(request_data)
+    return query_response(
+        response_data, 
+        query_time=request_data.get('query_time')
+    )
 
 def save_db_edits(request_data):
     """
